@@ -86,3 +86,13 @@
 独立需求审查对照 issue #8、已确认首页设计和本轮证券状态要求。默认日期、部分端点失败丢失停牌证据、中断计数、响应式重绘旧图及核对时间展示共5项已修复；最终0个未解决需求问题，未发现超范围来源替换或双指数风险扩张。
 
 审查汇总：Standards 2项已修复、遗留0；Spec 5项已修复、遗留0。两轴分别复核，没有跨轴排序。
+
+## 2026-11-29 交付记录
+
+上文“未提交或推送”描述验收结束时的状态。用户随后授权依次提交、创建 PR、检查 CI 和复盘；正式实现现已保存为 `86cd5b0f68fa573099afef735c2e1870a671cc1b`，推送至 `codex/investment-overview`。提交前后源码 SHA256 仍为 `32382be20a1a2bd91a65732f5df7f65ca380f9598a108d3363de03ab6ccb895f`。
+
+[PR #9](https://github.com/iskungfu/multimodal-rag-knowledge-base/pull/9) 的基础是 `codex/sandcastle-2026-11-27T16-09-31-667Z`（`ad1476f`），仅包含其上的首页工作；基础分支尚未进入 `main`。PR 当前未合并或部署。
+
+实现提交的 [push 检查](https://github.com/iskungfu/multimodal-rag-knowledge-base/actions/runs/46175946278)和 [PR 检查](https://github.com/iskungfu/multimodal-rag-knowledge-base/actions/runs/46175962561)均成功。远端 PR 日志确认 **758 passed、24 skipped、1 warning**；警告来自既有手动导入示例的 Windows 路径无效转义。后续文档提交的检查以 PR Checks 为准，不能把这里的运行编号冒充成后续提交的验证。
+
+复盘产出见[环境改进候选](../../.sandcastle/results/retro-investment-overview-2026-11-29.md)，首要建议为将实际前端行为回归接入现有统一入口。报告没有额外实施这些候选。
