@@ -21,6 +21,7 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from starlette.staticfiles import StaticFiles
 
 from knowledge.api.market_api import router as market_router
+from knowledge.api.overview_api import router as overview_router
 from knowledge.api.market_collection_api import router as collection_router
 from knowledge.api.market_calendar_api import router as calendar_router
 from knowledge.api.review_api import router as review_router
@@ -49,8 +50,8 @@ def register_router(app: FastAPI) -> None:
 
     @app.get("/", include_in_schema=False)
     def index():
-        """根路径跳转到聊天页面"""
-        return RedirectResponse(url="/front/chat.html")
+        """根路径进入投资总览。"""
+        return RedirectResponse(url="/front/overview.html")
 
     @app.get("/chat.html", include_in_schema=False)
     def chat_page():
@@ -162,8 +163,8 @@ def create_app(*, summary_enabled=None, runtime=None) -> FastAPI:
     owns_runtime = runtime is None
     runtime = runtime if runtime is not None else QueryRuntime(RuntimeConfig.from_env(summary_enabled=summary_enabled))
     app = FastAPI(
-        title="多模态RAG智能知识库查询服务",
-        description="知识库查询流程 API",
+        title="掌柜智脑查询服务",
+        description="个人投资助手与收盘行情 API",
         version="1.0",
         lifespan=summary_lifespan(summary_enabled, runtime=runtime, close_runtime=owns_runtime),
     )
@@ -187,6 +188,7 @@ def create_app(*, summary_enabled=None, runtime=None) -> FastAPI:
     if "query" in runtime.config.features:
         register_router(app)
     for feature, router in (("market", market_router), ("collection", collection_router),
+                            ("market", overview_router),
                             ("calendar", calendar_router), ("review", review_router),
                             ("summary", summary_router), ("settings", settings_router)):
         if feature in runtime.config.features:

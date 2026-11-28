@@ -1,7 +1,6 @@
 {
   "private": true,
   "scripts": {
-    "prototype:overview": "python scripts/prototype_overview.py",
     "check": "python scripts/check.py",
     "sandcastle": "node .sandcastle/launch.mjs run",
     "sandcastle:check": "node .sandcastle/launch.mjs check"

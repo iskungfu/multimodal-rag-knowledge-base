@@ -11,6 +11,8 @@ from knowledge.market.models import MarketUnavailable, SHANGHAI, date_window
 from knowledge.risk.rules import at_least, finite
 
 INDICES = {"sh000001": ("1.000001", "上证指数"), "sz399001": ("0.399001", "深证成指")}
+# 首页的覆盖范围不改变摘要与按需问答的双指数风险规则。
+OVERVIEW_INDICES = {**INDICES, "sz399006": ("0.399006", "创业板指"), "sh000300": ("1.000300", "沪深300")}
 N = 20
 RETURN_THRESHOLDS = (5, 10)
 VOLUME_THRESHOLDS = (1.5, 2)
@@ -38,7 +40,7 @@ class EastmoneyIndexAdapter:
         self.http = http or MarketHTTP()
 
     def fetch_daily(self, symbol, start, end, now):
-        secid, name = INDICES[symbol]
+        secid, name = OVERVIEW_INDICES[symbol]
         start, end = date_window(start, end, now)
         try:
             payload = json.loads(self.http.get("https://push2his.eastmoney.com/api/qt/stock/kline/get", {
@@ -78,7 +80,7 @@ class TencentIndexAdapter:
         self.http = http or MarketHTTP()
 
     def fetch_daily(self, symbol, start, end, now):
-        _, name = INDICES[symbol]
+        _, name = OVERVIEW_INDICES[symbol]
         start, end = date_window(start, end, now)
         try:
             raw = self.http.get("https://qt.gtimg.cn/q=" + symbol).decode("gbk")
@@ -104,6 +106,7 @@ class IndexRepository:
     def __init__(self, collection):
         self.collection = collection
         collection.create_index([("symbol", 1), ("date", 1)], unique=True)
+        collection.create_index([("date", 1), ("symbol", 1)])
 
     def save(self, quotes):
         from pymongo.errors import DuplicateKeyError
@@ -128,6 +131,8 @@ class IndexService:
         self.adapters = adapters if adapters is not None else [EastmoneyIndexAdapter(), TencentIndexAdapter()]
 
     def fetch(self, symbol, start, end, now):
+        if symbol not in OVERVIEW_INDICES:
+            raise ValueError("不支持的指数")
         for adapter in self.adapters:
             try:
                 quotes = adapter.fetch_daily(symbol, start, end, now)
@@ -135,6 +140,9 @@ class IndexService:
                     continue
                 by_day = {}
                 for quote in quotes:
+                    if (quote.symbol != symbol or quote.name != OVERVIEW_INDICES[symbol][1]
+                            or not start <= quote.date <= end):
+                        raise MarketUnavailable("指数身份或日期不匹配")
                     if quote.date in by_day and quote != by_day[quote.date]:
                         raise MarketUnavailable("指数同日行情冲突")
                     by_day[quote.date] = quote

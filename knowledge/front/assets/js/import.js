@@ -6,7 +6,7 @@ import {
     uploadDocument,
     importStrategyText,
     fetchStrategies,
-} from './api.js';
+} from './api.js?v=overview-1';
 import {
     errorMessage,
     formatBytes,
@@ -17,7 +17,7 @@ import {
     icon,
     peerPageUrl,
     toast,
-} from './ui.js';
+} from './ui.js?v=overview-1';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const ACCEPT_EXT = /\.(pdf|md|markdown|txt)$/i;

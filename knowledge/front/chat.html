@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
-    <meta name="description" content="多模态RAG智能知识库问答：基于混合向量检索与多路召回的文档问答。">
-    <title>智能问答 · 多模态RAG智能知识库</title>
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="掌柜智脑问答：基于混合向量检索与多路召回的文档问答。">
+    <title>智能问答 · 掌柜智脑</title>
     <link rel="icon" href="/front/assets/img/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/front/assets/css/tokens.css">
-    <link rel="stylesheet" href="/front/assets/css/base.css">
-    <link rel="stylesheet" href="/front/assets/css/components.css">
-    <link rel="stylesheet" href="/front/assets/css/chat.css">
+    <link rel="stylesheet" href="/front/assets/css/tokens.css?v=overview-1">
+    <link rel="stylesheet" href="/front/assets/css/base.css?v=overview-1">
+    <link rel="stylesheet" href="/front/assets/css/components.css?v=overview-1">
+    <link rel="stylesheet" href="/front/assets/css/chat.css?v=overview-1">
+<link rel="stylesheet" href="/front/assets/css/workspace.css?v=overview-1">
 </head>
 <body data-page="chat" data-api-port="8001">
 
@@ -18,12 +19,12 @@
 
 <header class="app-header">
     <div class="header-inner">
-        <a class="brand" href="chat.html" aria-label="多模态RAG智能知识库首页">
+        <a class="brand" href="chat.html" aria-label="掌柜智脑首页">
             <img src="/front/assets/img/logo.svg" alt="" width="32" height="32">
             <span class="brand-name">
-                <strong class="brand-full">多模态RAG智能知识库</strong>
-                <strong class="brand-short">多模态 RAG</strong>
-                <span>Knowledge Base</span>
+                <strong class="brand-full">掌柜智脑</strong>
+                <strong class="brand-short">掌柜智脑</strong>
+                <span>个人投资助手</span>
             </span>
         </a>
 
@@ -48,91 +49,10 @@
 
 <main class="chat-shell" id="main">
     <div class="chat-scroll" id="scroller">
-        <details class="review-panel settings-panel" id="settingsPanel">
-            <summary>用户档案与策略模式</summary>
-            <p class="answer-note">设置你的偏好，并选择这次使用哪些策略文档。影响后续问答和新生成的摘要；历史内容保留原样。</p>
-            <form id="settingsForm">
-                <fieldset id="settingsFields" disabled>
-                    <legend>投资偏好</legend>
-                    <div class="settings-grid">
-                        <label>风险偏好<select id="riskPreference"><option value="unspecified">暂不设置</option><option value="cautious">谨慎</option><option value="balanced">均衡</option><option value="adventurous">积极</option></select></label>
-                        <label>投资期限<select id="investmentHorizon"><option value="unspecified">暂不设置</option><option value="short">短期</option><option value="medium">中期</option><option value="long">长期</option></select></label>
-                    </div>
-                    <label for="preferredSectors">偏好板块（逗号分隔，最多 10 个）</label>
-                    <input id="preferredSectors" maxlength="410" placeholder="例如：消费、科技">
-                    <label for="profileNotes">补充偏好（可选）</label>
-                    <textarea id="profileNotes" rows="2" maxlength="1000" placeholder="例如：更关注长期风险，尽量避免频繁交易"></textarea>
-                    <p class="answer-note">这是个人偏好，不是风险承受能力测评，也不会降低个股或大盘的风险等级。</p>
-                    <label for="activeStrategyMode">当前策略模式</label>
-                    <select id="activeStrategyMode"><option value="">全部个人策略</option></select>
-                    <div class="summary-controls">
-                        <button class="btn btn-primary btn-sm" type="submit">保存偏好并应用模式</button>
-                    </div>
-                    <details id="modeEditor">
-                        <summary>管理策略模式</summary>
-                        <label for="editingMode">选择要编辑的模式</label>
-                        <select id="editingMode"><option value="">新建模式</option></select>
-                        <label for="modeName">模式名称</label>
-                        <input id="modeName" maxlength="60" placeholder="例如：价值投资、短线纪律">
-                        <fieldset><legend>绑定已导入的策略文档</legend><div id="modeDocuments" class="mode-documents"></div></fieldset>
-                        <p class="answer-note">策略内容仍通过文档导入。空模式不会使用其他模式的策略；公共知识和复盘仍参与检索。</p>
-                        <div class="summary-controls">
-                            <button id="modeSave" class="btn btn-primary btn-sm" type="button">保存并使用此模式</button>
-                            <button id="modeDelete" class="btn btn-ghost btn-sm" type="button" disabled>删除此模式</button>
-                        </div>
-                    </details>
-                </fieldset>
-            </form>
-            <button id="settingsReload" class="btn btn-ghost btn-sm" type="button">重新加载已保存配置</button>
-            <p id="settingsStatus" role="status" aria-live="polite"></p>
-        </details>
-        <details class="review-panel summary-panel" id="summaryPanel" open>
-            <summary>每日投资摘要与关注股票</summary>
-            <p class="answer-note">Asia/Shanghai 收盘后生成；离线期间可手动补生成。关注列表不代表实际持仓。</p>
-            <form id="watchForm" class="summary-controls">
-                <label for="watchQuery">关注股票</label>
-                <input id="watchQuery" maxlength="80" required placeholder="完整股票名称或代码">
-                <button class="btn btn-primary btn-sm" id="watchAdd" type="submit">添加关注</button>
-            </form>
-            <p id="watchStatus" role="status" aria-live="polite"></p>
-            <ul id="watchList" class="watch-list"></ul>
-            <div class="summary-controls">
-                <label for="summaryDate">收盘日期</label>
-                <input id="summaryDate" type="date" required>
-                <button class="btn btn-primary btn-sm" id="summaryGenerate" type="button">生成 / 补生成</button>
-                <button class="btn btn-ghost btn-sm" id="summaryRetry" type="button">重试 / 重新生成</button>
-                <button class="btn btn-ghost btn-sm" id="summaryRefresh" type="button">刷新</button>
-            </div>
-            <p id="summaryStatus" role="status" aria-live="polite"></p>
-            <div id="summaryContent" class="summary-content"></div>
-            <details><summary>最近摘要记录</summary><ul id="summaryHistory" class="summary-history"></ul></details>
-        </details>
-        <details class="review-panel summary-panel" id="marketCollectionPanel">
-            <summary>全市场收盘行情采集</summary>
-            <p class="answer-note">服务运行时，每个工作日 16:00 自动采集沪深京证券名单中的收盘行情。停牌、缺失数据和备用名单会明确显示；历史日只能补齐来源仍提供的数据。</p>
-            <div class="summary-controls">
-                <label for="marketCollectionDate">收盘日期</label>
-                <input id="marketCollectionDate" type="date" required>
-                <button id="marketCollectionStart" class="btn btn-primary btn-sm" type="button">采集 / 补齐缺失</button>
-                <button id="marketCollectionRefresh" class="btn btn-ghost btn-sm" type="button">查看此日进度</button>
-            </div>
-            <p id="marketCollectionStatus" role="status" aria-live="polite"></p>
-            <p id="marketCollectionError" role="alert"></p>
-            <ul id="marketCollectionMissing"></ul>
-        </details>
-        <details class="review-panel" id="reviewPanel">
-            <summary>交易复盘</summary>
-            <form id="reviewForm">
-                <label for="reviewText">写下交易经过、原因、教训或交易计划</label>
-                <textarea id="reviewText" rows="4" maxlength="10000" required
-                          placeholder="例如：今天以 12.5 元买入 000001，因为突破后追高。反思应该等回踩，当时很着急。"></textarea>
-                <p class="answer-note">系统会提取复盘字段，保存脱敏文本并建立检索索引；索引失败时可单独重试。</p>
-                <button class="btn btn-primary btn-sm" id="reviewSave" type="submit">保存复盘</button>
-                <button class="btn btn-ghost btn-sm" id="reviewRefresh" type="button">查看最近复盘</button>
-            </form>
-            <p id="reviewStatus" role="status" aria-live="polite"></p>
-            <div id="reviewList"></div>
-        </details>
+
+
+
+
         <div class="thread" id="thread">
             <section class="chat-intro" id="chatIntro" aria-labelledby="introTitle">
                 <div class="intro-mark" data-icon="sparkles" data-icon-size="26" aria-hidden="true"></div>
@@ -199,10 +119,7 @@
     <p style="padding:24px;text-align:center;">请启用 JavaScript 以使用智能问答。</p>
 </noscript>
 
-<script type="module" src="/front/assets/js/chat.js"></script>
-<script type="module" src="/front/assets/js/reviews.js"></script>
-<script type="module" src="/front/assets/js/summaries.js"></script>
-<script type="module" src="/front/assets/js/settings.js"></script>
-<script type="module" src="/front/assets/js/market-collection.js"></script>
+<script type="module" src="/front/assets/js/chat.js?v=overview-1"></script>
+<script type="module" src="/front/assets/js/workspace.js?v=overview-1"></script>
 </body>
 </html>

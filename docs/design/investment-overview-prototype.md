@@ -6,7 +6,7 @@
 
 ## 运行与比较
 
-在项目根目录运行：
+以下命令仅适用于归档分支 `codex/prototype-investment-overview`（提交 `c6e885f018ef5f9715c43064711f6c65fcd689fc`）。正式实现分支已移除演示文件与任务命令。可在独立 worktree 检出归档分支后运行：
 
 ```powershell
 npm run prototype:overview

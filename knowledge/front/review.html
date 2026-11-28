@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>交易复盘 · 掌柜智脑</title><link rel="icon" href="/front/assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/front/assets/css/tokens.css?v=overview-1"><link rel="stylesheet" href="/front/assets/css/base.css?v=overview-1"><link rel="stylesheet" href="/front/assets/css/components.css?v=overview-1"><link rel="stylesheet" href="/front/assets/css/chat.css?v=overview-1"><link rel="stylesheet" href="/front/assets/css/workspace.css?v=overview-1"></head>
+<body data-page="review" data-api-port="8001"><a class="skip-link" href="#main">跳到主要内容</a><header class="app-header"><div class="header-inner"></div></header>
+<main id="main" class="workspace-content"><h1>交易复盘</h1><p>先记录事实，再回看当时的判断。</p><details class="review-panel" id="reviewPanel" open>
+            <summary>交易复盘</summary>
+            <form id="reviewForm">
+                <label for="reviewText">写下交易经过、原因、教训或交易计划</label>
+                <textarea id="reviewText" rows="4" maxlength="10000" required
+                          placeholder="例如：今天以 12.5 元买入 000001，因为突破后追高。反思应该等回踩，当时很着急。"></textarea>
+                <p class="answer-note">系统会提取复盘字段，保存脱敏文本并建立检索索引；索引失败时可单独重试。</p>
+                <button class="btn btn-primary btn-sm" id="reviewSave" type="submit">保存复盘</button>
+                <button class="btn btn-ghost btn-sm" id="reviewRefresh" type="button">查看最近复盘</button>
+            </form>
+            <p id="reviewStatus" role="status" aria-live="polite"></p>
+            <div id="reviewList"></div>
+        </details></main><script type="module" src="/front/assets/js/workspace.js?v=overview-1"></script>
+<script type="module" src="/front/assets/js/reviews.js?v=overview-1"></script>
+</body></html>
