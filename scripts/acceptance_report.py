@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIRS = {"knowledge", "scripts", "tests", ".github"}
-SOURCE_FILES = {"package.json", "package-lock.json", "ruff.toml", "pyproject.toml", ".gitignore"}
+SOURCE_FILES = {"package.json", "package-lock.json", "playwright.config.mjs", "ruff.toml", "pyproject.toml", ".gitignore"}
 
 
 def source_snapshot(root=ROOT):

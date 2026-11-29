@@ -96,3 +96,15 @@
 实现提交的 [push 检查](https://github.com/iskungfu/multimodal-rag-knowledge-base/actions/runs/46175946278)和 [PR 检查](https://github.com/iskungfu/multimodal-rag-knowledge-base/actions/runs/46175962561)均成功。远端 PR 日志确认 **758 passed、24 skipped、1 warning**；警告来自既有手动导入示例的 Windows 路径无效转义。后续文档提交的检查以 PR Checks 为准，不能把这里的运行编号冒充成后续提交的验证。
 
 复盘产出见[环境改进候选](../../.sandcastle/results/retro-investment-overview-2026-11-29.md)，首要建议为将实际前端行为回归接入现有统一入口。报告没有额外实施这些候选。
+
+## 2026-11-29 前端行为回归自动化
+
+本轮落实复盘首项中的日期、屏宽与失败时序。基础为 `503e19b59b1de78d693bccff8c2d556c980f1303`（PR #9 已同步 `main`）；应用代码未改动。
+
+`tests/front/overview.spec.mjs` 由 Chromium 加载真实页面与模块，在 HTTP 边界提供固定响应：先显示 2026-11-27，选择 2026-11-26并暂缓响应，将视口从1440缩到375像素，再返回503，最后恢复1440像素。断言加载期间和失败后的行情区域为空、所选日期保留且错误可见，同时检查未处理脚本错误与未声明请求。该用例不访问真实服务、行情来源、模型或业务数据库。
+
+- **红灯：**在隔离工作树还原旧缺陷，同一测试在加载期间与503后均因旧图表残留失败；快照保留了2026-11-27的图表和报价。
+- **绿灯：**当前源码同一用例通过。统一入口完成 **1项浏览器测试、759项Python测试通过，24项真实集成跳过**，Ruff、Git空白及JavaScript语法检查通过。
+- **CI接线：**现有工作流安装锁定的Node依赖及无头Chromium，仍通过 `scripts/check.py` 执行检查；前端失败立即返回非零退出码。入口失败传播用例也已验证先失败、接线后通过。远端执行结果以该测试改动的PR Checks为准。
+
+本机红灯日志、绿灯日志、统一检查日志分别保存在 `.sandcastle/logs/overview-regression-{red-run,green-run,unified-check}.log`；旧缺陷补丁、失败截图与trace保存在 `.sandcastle/logs/overview-regression-evidence/`。安装时Node下载器停滞，改用同一官方下载地址取得对应浏览器，按响应长度与摘要校验后使用；CI保留标准安装命令。复盘中的乱序响应等扩展场景尚未纳入本次用例。
