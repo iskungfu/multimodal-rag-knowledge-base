@@ -183,6 +183,13 @@ class QueryRuntime:
         return self._get("indices", build)
 
     @property
+    def overview(self):
+        def build():
+            from knowledge.market.overview import MarketOverview
+            return MarketOverview(self.collection("stocks"), self.collection("indices"), self.collection("runs"))
+        return self._get("overview", build)
+
+    @property
     def settings(self):
         def build():
             from knowledge.personalization.settings import SettingsRepository
@@ -268,8 +275,9 @@ class QueryRuntime:
     def collection_job(self):
         def build():
             from knowledge.market.collection import CollectionRepository, MarketCollectionService
+            from knowledge.market.security_status import BaoStockSecurityStatus
             return MarketCollectionService(CollectionRepository(self.collection("runs"), self.collection("locks")),
-                                           self.market.repository)
+                                           self.market.repository, indices=self.indices, security_status=BaoStockSecurityStatus())
         return self._get("collection_job", build)
 
     def register_task(self, task_id):

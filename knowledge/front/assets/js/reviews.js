@@ -1,4 +1,4 @@
-import {saveReview, fetchReviews, indexReview, editReview, fetchReview, createRequestId as requestId} from './api.js';
+import {saveReview, fetchReviews, indexReview, editReview, fetchReview, createRequestId as requestId} from './api.js?v=overview-1';
 
 const form = document.getElementById('reviewForm');
 const input = document.getElementById('reviewText');
@@ -231,3 +231,6 @@ document.getElementById('reviewPanel').addEventListener('toggle', (event) => {
         loadReviews().catch(() => { status.textContent = '暂时无法读取复盘，请稍后重试。'; });
     }
 });
+if (document.getElementById('reviewPanel').open) {
+    loadReviews().catch(() => { status.textContent = '暂时无法读取复盘，请稍后重试。'; });
+}

@@ -1,4 +1,4 @@
-import {fetchInvestorSettings, fetchStrategyCatalog, saveInvestorSettings, createRequestId} from './api.js';
+import {fetchInvestorSettings, fetchStrategyCatalog, saveInvestorSettings, createRequestId} from './api.js?v=overview-1';
 
 const byId = (id) => document.getElementById(id);
 let saved = null;
@@ -144,3 +144,4 @@ byId('settingsForm').addEventListener('change', () => { dirty = true; });
 byId('settingsPanel').addEventListener('toggle', (event) => {
     if (event.target.open && !loaded && !byId('settingsReload').disabled) load();
 });
+if (byId('settingsPanel').open) load();

@@ -5,8 +5,8 @@ import {
     connectStream,
     fetchHistory,
     submitQuery,
-} from './api.js';
-import {renderMarkdown} from './markdown.js';
+} from './api.js?v=overview-1';
+import {renderMarkdown} from './markdown.js?v=overview-1';
 import {
     autoGrow,
     confirmDialog,
@@ -22,7 +22,7 @@ import {
     peerPageUrl,
     scrollToBottom,
     toast,
-} from './ui.js';
+} from './ui.js?v=overview-1';
 
 const SESSION_KEY = 'kb_session_id';
 const STREAM_KEY = 'kb_stream';
@@ -929,4 +929,14 @@ async function loadHistory() {
 
 const historyReady = loadHistory();
 
+// A security link pre-fills a question; sending remains an explicit user action.
+const stockParams = new URLSearchParams(location.search);
+const stockCode = stockParams.get('stock');
+const stockName = (stockParams.get('name') || '').slice(0, 80);
+if (/^(?:60[0135]|68[89]|00[0-3]|30[0-2]|920)[0-9]{3}$/.test(stockCode || '')) {
+    input.value = `请结合我的策略，帮我核对${stockName ? stockName + '（' + stockCode + '）' : stockCode}的行情变化与需要关注的问题。`;
+    const context = h('div', {class: 'stock-context', text: `已带入股票：${stockName} ${stockCode}。请核对问题后发送。`});
+    document.querySelector('.composer-wrap').prepend(context);
+    autoGrow(input);
+}
 input.focus();

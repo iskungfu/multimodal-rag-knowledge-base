@@ -13,6 +13,7 @@ class MarketQuoteRepository:
     def __init__(self, collection):
         self.collection = collection
         self.collection.create_index([("code", ASCENDING), ("date", ASCENDING)], unique=True)
+        self.collection.create_index([("date", ASCENDING), ("code", ASCENDING)])
 
     def save(self, quotes):
         for quote in quotes:

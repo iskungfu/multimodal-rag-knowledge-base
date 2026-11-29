@@ -7,6 +7,12 @@ const configuredBase = (bodyDataset.apiBase || '').trim();
 function originBase() {
     if (location.protocol === 'http:' || location.protocol === 'https:') {
         const targetPort = bodyDataset.apiPort;
+        const local = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+        const requestedQueryPort = new URLSearchParams(location.search).get('queryPort');
+        if (local && targetPort === '8000') return `${location.protocol}//${location.hostname}:8000`;
+        if (local && targetPort === '8001' && /^\d{2,5}$/.test(requestedQueryPort || '') && Number(requestedQueryPort) <= 65535) {
+            return `${location.protocol}//${location.hostname}:${requestedQueryPort}`;
+        }
         const currentPort = location.port || (location.protocol === 'https:' ? '443' : '80');
 
         // If the page is opened on the sibling service (8000/8001), point it
@@ -295,6 +301,8 @@ export function connectStream(taskId, handlers = {}) {
 
 /* 每日投资摘要；生成请求立即返回，随后读取持久化状态。 */
 export const fetchWatchlist = () => request('/watchlist');
+export const fetchOverview = (day, months = 1) => request(`/market/overview?${new URLSearchParams({months: String(months), ...(day ? {day} : {})})}`);
+export const fetchStockQuotes = (code, start, end) => request(`/market/quotes/${encodeURIComponent(code)}?${new URLSearchParams({start, end})}`);
 export const fetchMarketCollection = (date) => request(`/market/collection/${date ? encodeURIComponent(date) : 'latest'}`);
 export const collectMarket = (date) => request('/market/collection/run', {
     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({date, retry: true}),

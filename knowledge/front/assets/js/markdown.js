@@ -3,7 +3,7 @@
    fenced code blocks, lists (nested + task), tables, blockquotes,
    links, images, horizontal rules. */
 
-import {h, icon, copyToClipboard, toast} from './ui.js';
+import {h, icon, copyToClipboard, toast} from './ui.js?v=overview-1';
 
 const LIST_RE = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
 const HEADING_RE = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;

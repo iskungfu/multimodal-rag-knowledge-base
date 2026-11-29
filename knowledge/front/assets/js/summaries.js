@@ -1,4 +1,4 @@
-import {fetchWatchlist, addWatch, deleteWatch, fetchLatestSummary, fetchSummary, fetchSummaryHistory, generateSummary} from './api.js';
+import {fetchWatchlist, addWatch, deleteWatch, fetchLatestSummary, fetchSummary, fetchSummaryHistory, generateSummary} from './api.js?v=overview-1';
 
 const byId = (id) => document.getElementById(id);
 const states = {pending: '待生成', processing: '生成中', completed: '已完成', failed: '失败，可重试'};

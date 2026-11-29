@@ -32,8 +32,10 @@ def execute(request):
     from knowledge.market.models import market_symbol
 
     start, end = date.fromisoformat(request["start"]), date.fromisoformat(request["end"])
-    if start > end or (end - start).days > 366 or request["action"] not in {"daily", "calendar"}:
+    if start > end or (end - start).days > 366 or request["action"] not in {"daily", "calendar", "security_basic", "security_day"}:
         raise ValueError("请求范围无效")
+    if request["action"].startswith("security_") and start != end:
+        raise ValueError("证券状态仅支持单日")
     if request["action"] == "daily":
         symbol = market_symbol(request["code"])
         if symbol.startswith("bj"):
@@ -47,6 +49,10 @@ def execute(request):
             raise ValueError("来源连接失败")
         if request["action"] == "calendar":
             return {"calendar": collect(sdk.query_trade_dates(start.isoformat(), end.isoformat()))}
+        if request["action"] == "security_basic":
+            return {"date": start.isoformat(), "rows": collect(sdk.query_stock_basic(), maximum=20000)}
+        if request["action"] == "security_day":
+            return {"date": start.isoformat(), "rows": collect(sdk.query_all_stock(day=start.isoformat()), maximum=20000)}
         identity = collect(sdk.query_stock_basic(code=symbol), maximum=1)
         if len(identity) != 1 or identity[0].get("code") != symbol or identity[0].get("type") != "1":
             raise ValueError("证券身份无效")

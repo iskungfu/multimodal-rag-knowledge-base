@@ -1,6 +1,11 @@
 /* Shared UI helpers: icons, DOM builder, toast, dialog, formatting */
 
 const ICON_PATHS = {
+    chart: '<path d="M4 19V10M10 19V5M16 19v-7M22 19V2"/>',
+    settings: '<path d="M3 7h18M3 17h18"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    moon: '<path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     'check-circle':
         '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
@@ -151,6 +156,14 @@ function toDate(ts) {
     if (!Number.isFinite(value)) return new Date();
     // Backend history uses seconds; tolerate milliseconds too.
     return new Date(value > 1e12 ? value : value * 1000);
+}
+
+export function formatSourceTime(value) {
+    if (!value) return '尚未核对';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}（原记录仅含日期）`;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '核对时间未核实'
+        : date.toLocaleString('zh-CN', {timeZone: 'Asia/Shanghai', hour12: false});
 }
 
 export function formatClockTime(ts) {
@@ -360,24 +373,31 @@ export function scrollToBottom(scroller, smooth = true) {
 
 /**
  * Build a cross-service page URL (import :8000, chat :8001).
- * @param {'import.html'|'chat.html'} page
+ * @param {string} page
  */
 export function peerPageUrl(page) {
-    const targetPort = page === 'chat.html' ? '8001' : '8000';
+    const targetPort = page === 'import.html' ? '8000' : '8001';
 
     if (!/^https?:$/.test(location.protocol)) {
         return `http://127.0.0.1:${targetPort}/front/${page}`;
     }
 
     const url = new URL(location.href);
+    const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+    const requestedQueryPort = url.searchParams.get('queryPort');
+    const queryPort = /^\d{2,5}$/.test(requestedQueryPort || '') && Number(requestedQueryPort) >= 1 && Number(requestedQueryPort) <= 65535
+        ? requestedQueryPort : (document.body.dataset.apiPort === '8001' && url.port && url.port !== '8000' ? url.port : '8001');
     const directory = /\/front\/[^/]*$/.test(url.pathname)
         ? url.pathname.replace(/[^/]*$/, '')
         : '/front/';
     url.pathname = `${directory}${page}`;
-    if (url.port === '8000' || url.port === '8001') {
+    if (local) {
+        url.port = page === 'import.html' ? '8000' : queryPort;
+    } else if (url.port === '8000' || url.port === '8001') {
         url.port = String(targetPort);
     }
     url.search = '';
+    if (local && queryPort !== '8001') url.searchParams.set('queryPort', queryPort);
     url.hash = '';
     return url.toString();
 }

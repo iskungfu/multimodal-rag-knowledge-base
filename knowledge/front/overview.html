@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark"><title>投资总览 · 掌柜智脑</title>
+    <link rel="icon" href="/front/assets/img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/front/assets/css/tokens.css?v=overview-1">
+    <link rel="stylesheet" href="/front/assets/css/base.css?v=overview-1">
+    <link rel="stylesheet" href="/front/assets/css/components.css?v=overview-1">
+    <link rel="stylesheet" href="/front/assets/css/workspace.css?v=overview-1">
+    <link rel="stylesheet" href="/front/assets/css/overview.css?v=overview-1">
+</head>
+<body data-page="overview" data-api-port="8001">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="app-header"><div class="header-inner"></div></header>
+<main id="main" class="overview-content">
+    <div class="overview-heading"><div><h1>投资总览</h1><p>从市场全景出发，形成自己的投资判断。</p></div>
+        <div class="overview-controls"><label for="marketDate">行情日期</label><input type="date" id="marketDate" list="marketDates"><datalist id="marketDates"></datalist><button id="latestDate" class="btn btn-ghost" type="button">最近有效收盘</button><button id="refreshOverview" class="btn btn-ghost" type="button">刷新</button></div>
+    </div>
+    <p id="overviewStatus" class="overview-status" role="status" aria-live="polite">正在读取收盘行情…</p>
+    <div id="overviewMarket" aria-busy="true"></div>
+    <div class="overview-lower">
+        <section class="overview-panel"><div class="overview-panel-head"><h2>每日投资摘要</h2><a href="summaries.html">全部摘要 →</a></div><div id="overviewSummary" class="overview-panel-body">正在读取摘要…</div></section>
+        <section class="overview-panel"><div class="overview-panel-head"><h2>我的关注</h2><a href="summaries.html">管理关注 →</a></div><p class="overview-note">关注列表不代表持仓。</p><div id="overviewWatch" class="overview-panel-body">正在读取关注列表…</div></section>
+    </div>
+    <p class="overview-footer">展示已保存的收盘行情。各项日期和覆盖范围独立标明；数据缺失不代表零值。</p>
+</main>
+<dialog id="stockDetails" class="stock-drawer" aria-labelledby="stockTitle"></dialog>
+<script type="module" src="/front/assets/js/workspace.js?v=overview-1"></script>
+<script type="module" src="/front/assets/js/overview.js?v=overview-2"></script>
+</body>
+</html>
