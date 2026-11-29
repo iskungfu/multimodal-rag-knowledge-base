@@ -2,11 +2,13 @@
   "private": true,
   "scripts": {
     "check": "python scripts/check.py",
+    "test:front": "playwright test",
     "sandcastle": "node .sandcastle/launch.mjs run",
     "sandcastle:check": "node .sandcastle/launch.mjs check"
   },
   "devDependencies": {
     "@ai-hero/sandcastle": "0.14.0",
+    "@playwright/test": "1.65.1",
     "tsx": "4.23.15"
   }
 }

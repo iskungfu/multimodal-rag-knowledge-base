@@ -9,20 +9,26 @@ Windows PowerShell 首次准备轻量环境：
 ```powershell
 python -m venv .sandcastle/logs/check-venv
 & '.sandcastle/logs/check-venv/Scripts/python.exe' -m pip install -r requirements-check.txt
+npm ci
+node node_modules/@playwright/test/cli.js install --only-shell chromium
 & '.sandcastle/logs/check-venv/Scripts/python.exe' scripts/check.py
 ```
 
-已有该环境时直接执行最后一条。使用 Node.js 22 或兼容的本机版本完成 JavaScript 语法检查。激活环境后也可执行 `npm run check`。
+Python、Node 依赖和浏览器已准备好时直接执行最后一条；锁文件更新后重新安装依赖与对应浏览器。使用 Node.js 22 或兼容的本机版本。激活环境后也可执行 `npm run check`。
 
 WSL/Linux 在 Linux 文件系统准备环境，避免 Windows 挂载盘的虚拟环境权限与链接问题：
 
 ```bash
 python3 -m venv /tmp/shopkeeper-check-venv
 /tmp/shopkeeper-check-venv/bin/python -m pip install -r requirements-check.txt
+npm ci
+node node_modules/@playwright/test/cli.js install --with-deps --only-shell chromium
 /tmp/shopkeeper-check-venv/bin/python scripts/check.py
 ```
 
-检查范围由 `scripts/check.py` 定义：Python 致命语法/名称问题、Git 空白错误、前端 JavaScript 语法，以及离线回归。首次失败即返回非零退出码。该入口关闭自动任务、禁用 dotenv 和真实集成开关，使用轻量依赖且禁用模型下载；测试服务仅在随机本机端口启动。真实集成用例默认跳过，不能计入通过数。
+检查范围由 `scripts/check.py` 定义：Python 致命语法/名称问题、Git 空白错误、前端 JavaScript 语法、Chromium 页面行为，以及 Python 离线回归。首次失败即返回非零退出码。该入口关闭自动任务、禁用 dotenv 和真实集成开关，使用轻量依赖且禁用模型下载；测试服务仅在随机本机端口启动。真实集成用例默认跳过，不能计入通过数。
+
+前端测试位于 `tests/front/`，单独运行 `npm run test:front`。它加载真实 HTML/模块，在 HTTP 边界提供固定响应；切换日期、跨屏宽和请求失败均通过页面操作验证，不连接真实行情、模型、数据库或 8001/8002 服务。所有未声明的请求被阻止，失败截图与 trace 保存到 `.sandcastle/logs/playwright/`。依赖及浏览器在准备阶段下载，检查阶段不自动安装或跳过缺失依赖。
 
 `.github/workflows/check.yml` 在 push/PR 时使用同一入口。工作流本地检查通过与 GitHub 实际运行通过分别记录。新增离线测试目录时更新检查入口；验收脚本的来源记录接线由 `tests/tooling` 自动核对。
 
