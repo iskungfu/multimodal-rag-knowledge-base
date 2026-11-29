@@ -123,6 +123,81 @@ def empty_retrieval(runtime):
                                             "sparse": [{1: 1.0} for _ in texts]}
 
 
+@pytest.mark.parametrize("base, model, fast, expect_disabled, reference, owner", [
+    ("https://maas-api.cn-huabei-1.xf-yun.com/v2", "spark-x2.6", "1", True, "E1", "public"),
+    ("https://maas-api.cn-huabei-1.xf-yun.com/v2", "spark-x2.6", "0", False, "E1", "public"),
+    ("https://maas-api.cn-huabei-1.xf-yun.com/v2", "other-model", "1", False, "E1", "public"),
+    ("https://other-provider.invalid/v1", "spark-x2.6", "1", False, "E1", "public"),
+    ("https://maas-api.cn-huabei-1.xf-yun.com.unrelated.invalid/v2", "spark-x2.6", "1", False, "E1", "public"),
+    ("https://maas-api.cn-huabei-1.xf-yun.com/v2", "spark-x2.6", "1", True, "E999", "public"),
+    ("https://maas-api.cn-huabei-1.xf-yun.com/v2", "spark-x2.6", "1", True, "E1", "another-user"),
+])
+def test_query_selects_grounded_sources_with_spark_reasoning_budget(runtime_factory, monkeypatch,
+                                                                 base, model, fast, expect_disabled, reference, owner):
+    """Real query route and graph; SDK/storage/HTTP dependencies stay offline."""
+    import sys
+    from types import ModuleType
+    import httpx
+    import numpy as np
+    from scipy.sparse import csr_array
+    from openai import OpenAI
+    from pymilvus import DataType
+    from knowledge.api.query_api import create_app
+    from knowledge.utils.clients.ai_clients import AIClients
+    import knowledge.investment.generation as generation
+
+    monkeypatch.setenv("OPEN_API_BASE", base)
+    monkeypatch.setenv("OPEN_API_KEY", "offline-test")
+    monkeypatch.setenv("LLM_DEFAULT_MODEL", model)
+    monkeypatch.setenv("EVIDENCE_SELECTOR_FAST", fast)
+    for key in ("BGE_M3_PATH", "BGE_RERANKER_LARGE"):
+        monkeypatch.setenv(key, "external-test-model")
+    for key in ("BGE_DEVICE", "BGE_RERANKER_DEVICE"):
+        monkeypatch.setenv(key, "cpu")
+    for key in ("BGE_FP16", "BGE_RERANKER_FP16"):
+        monkeypatch.setenv(key, "False")
+    sdk = ModuleType("pymilvus.model.hybrid")
+    sdk.BGEM3EmbeddingFunction = lambda **options: SimpleNamespace(encode_documents=lambda texts: {
+        "dense": np.array([[1.0, 0.0] for _ in texts]),
+        "sparse": csr_array([[1.0, 0.0] for _ in texts])})
+    ranking = ModuleType("FlagEmbedding")
+    ranking.FlagReranker = lambda **options: SimpleNamespace(compute_score=lambda pairs: [3.0] * len(pairs))
+    monkeypatch.setitem(sys.modules, "pymilvus.model.hybrid", sdk)
+    monkeypatch.setitem(sys.modules, "FlagEmbedding", ranking)
+    monkeypatch.setattr(AIClients, "_bge_m3_client", None)
+    monkeypatch.setattr(AIClients, "_bge_reranker_client", None)
+
+    content = "若趋势尚未确认，应耐心等待；计划买入不等于已成交。"
+    runtime, _, milvus = runtime_factory("stock", "selection_budget")
+    milvus.names.add(runtime.vector_name("knowledge"))
+    milvus.describe_collection = lambda *args, **kwargs: {"fields": [
+        {"name": name, "type": DataType.VARCHAR} for name in ("owner_id", "doc_type", "document_id")]}
+    milvus.hybrid_search = lambda **kwargs: [[{"id": 731, "entity": {
+        "title": "测试公共知识", "content": content, "owner_id": owner, "doc_type": "knowledge",
+        "document_id": "book"}}]]
+
+    def endpoint(request):
+        payload = json.loads(request.content)
+        supported = (payload.get("thinking") == {"type": "disabled"} if expect_disabled else "thinking" not in payload)
+        if not supported:
+            return httpx.Response(429, json={"error": {"message": "external reasoning budget exhausted"}})
+        return httpx.Response(200, json={"id": "offline", "created": 0, "model": "spark-x2.6",
+            "object": "chat.completion", "choices": [{"index": 0, "finish_reason": "stop",
+            "message": {"role": "assistant", "content": json.dumps({"selections": [{"reference": reference}]})}}]})
+    monkeypatch.setattr(generation, "OpenAI", lambda **options: OpenAI(
+        **options, http_client=httpx.Client(transport=httpx.MockTransport(endpoint))))
+    with TestClient(create_app(summary_enabled=False, runtime=runtime)) as api:
+        response = api.post("/query", json={"query": "根据公共知识，交易方法中的耐心等待有何依据？", "is_stream": False})
+    assert response.status_code == 200 and not response.json()["error"]
+    answer = response.json()["answer"]
+    if owner != "public":
+        assert content not in answer and "[chunk_id=731]" not in answer
+        return
+    assert content in answer and "[chunk_id=731]" in answer
+    assert ("模型整理暂不可用" in answer) == (reference != "E1")
+    assert "E999" not in answer
+
+
 def test_construction_manifest_and_unused_close_do_not_connect():
     mongo_factory, milvus_factory = Mock(), Mock()
     runtime = QueryRuntime(RuntimeConfig.acceptance("stock", "lazy"),

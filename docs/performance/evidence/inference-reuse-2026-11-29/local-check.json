@@ -1,0 +1,35 @@
+{
+  "export_schema": 1,
+  "scope": "local-offline",
+  "passed": true,
+  "github_ci": "not_checked",
+  "original_report_sha256": "134a76698fd8366fb0230c0ddaa843e5a7afad33d58252fa95386a7d7222d671",
+  "check_log_sha256": "d667cbd7c8358a9fa65bc98931442f938405525fdccd7d4585398eb06e01cfc0",
+  "steps": [
+    {
+      "name": "check",
+      "exit_code": 0,
+      "log": "check.log"
+    }
+  ],
+  "result_lines": [
+    "All checks passed!",
+    "  11 passed (7.8s)",
+    "804 passed, 24 skipped in 52.29s"
+  ],
+  "provenance": {
+    "started_at": "2026-11-29T09:36:21.573495+00:00",
+    "finished_at": "2026-11-29T09:37:26.519704+00:00",
+    "python": "3.12.13",
+    "source_unchanged": true,
+    "changed_files": [],
+    "start": {
+      "commit": "88d061a2308bfdd9b4bdef41f3eaa76d99aa9445",
+      "source_sha256": "55a847db02921b49a5a1b988ad95770530d2b0a60ccd8725cab304c0583252bb"
+    },
+    "end": {
+      "commit": "88d061a2308bfdd9b4bdef41f3eaa76d99aa9445",
+      "source_sha256": "55a847db02921b49a5a1b988ad95770530d2b0a60ccd8725cab304c0583252bb"
+    }
+  }
+}
