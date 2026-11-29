@@ -952,7 +952,7 @@
 .settings-panel p, #reviewList p { overflow-wrap: anywhere; }
 @media (max-width: 480px) { .settings-grid { grid-template-columns: minmax(0, 1fr); } }
 .summary-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 12px; }
-.summary-controls input { min-width: 0; max-width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; }
+.summary-controls input { min-width: 0; max-width: 100%; padding: 8px; border: 1px solid var(--color-border-strong); border-radius: 6px; }
 .summary-controls input[type="text"], #watchQuery { flex: 1 1 140px; }
 .watch-list, .summary-history { padding-left: 20px; overflow-wrap: anywhere; }
 .summary-content { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow-y: auto; }

@@ -103,7 +103,7 @@ hr {
 }
 
 ::selection {
-    background: #bfdbfe;
+    background: var(--color-primary-border);
     color: var(--color-text);
 }
 
@@ -123,7 +123,7 @@ hr {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #dbe3ef;
+    background: var(--color-border-strong);
     border: 2px solid var(--color-bg);
     border-radius: var(--radius-full);
 }

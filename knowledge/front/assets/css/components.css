@@ -170,6 +170,7 @@
 
 .btn-primary:hover:not(:disabled) {
     background: var(--color-primary-hover);
+    color: var(--color-on-primary);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -199,12 +200,13 @@
 }
 
 .btn-danger {
-    background: var(--color-danger);
-    color: #ffffff;
+    background: var(--color-danger-solid);
+    color: var(--color-on-danger);
 }
 
 .btn-danger:hover:not(:disabled) {
-    background: #b91c1c;
+    background: var(--color-danger-solid-hover);
+    color: var(--color-on-danger);
 }
 
 .btn-danger-ghost {

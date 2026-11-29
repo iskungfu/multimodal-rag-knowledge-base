@@ -7,11 +7,11 @@
     <meta name="description" content="掌柜智脑问答：基于混合向量检索与多路召回的文档问答。">
     <title>智能问答 · 掌柜智脑</title>
     <link rel="icon" href="/front/assets/img/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/front/assets/css/tokens.css?v=overview-1">
-    <link rel="stylesheet" href="/front/assets/css/base.css?v=overview-1">
-    <link rel="stylesheet" href="/front/assets/css/components.css?v=overview-1">
-    <link rel="stylesheet" href="/front/assets/css/chat.css?v=overview-1">
-<link rel="stylesheet" href="/front/assets/css/workspace.css?v=overview-1">
+    <link rel="stylesheet" href="/front/assets/css/tokens.css?v=workspace-3">
+    <link rel="stylesheet" href="/front/assets/css/base.css?v=workspace-3">
+    <link rel="stylesheet" href="/front/assets/css/components.css?v=workspace-3">
+    <link rel="stylesheet" href="/front/assets/css/chat.css?v=workspace-3">
+<link rel="stylesheet" href="/front/assets/css/workspace.css?v=workspace-3">
 </head>
 <body data-page="chat" data-api-port="8001">
 
@@ -35,11 +35,11 @@
 
         <div class="header-actions">
             <label class="switch">
-                <input type="checkbox" id="streamToggle" checked>
+                <input type="checkbox" id="streamToggle" aria-label="流式输出" checked>
                 <span class="switch-track" aria-hidden="true"></span>
                 <span class="switch-text">流式输出</span>
             </label>
-            <button class="btn btn-ghost btn-sm" id="btnClear" type="button">
+            <button class="btn btn-ghost btn-sm" id="btnClear" type="button" aria-label="清空对话">
                 <span data-icon="trash" data-icon-size="14" aria-hidden="true"></span>
                 <span class="clear-label">清空对话</span>
             </button>
@@ -55,10 +55,15 @@
 
         <div class="thread" id="thread">
             <section class="chat-intro" id="chatIntro" aria-labelledby="introTitle">
-                <div class="intro-mark" data-icon="sparkles" data-icon-size="26" aria-hidden="true"></div>
+
                 <h1 id="introTitle">今天想了解什么？</h1>
                 <p>结合个人策略、投资知识、交易复盘与收盘行情，核对风险和操作前提，回答附带来源。</p>
 
+                <div class="chat-sources" aria-label="回答依据">
+                    <span><span data-icon="book" data-icon-size="16" aria-hidden="true"></span>个人策略与知识</span>
+                    <span><span data-icon="clock" data-icon-size="16" aria-hidden="true"></span>交易复盘</span>
+                    <span><span data-icon="chart" data-icon-size="16" aria-hidden="true"></span>收盘行情</span>
+                </div>
                 <div class="suggestions">
                     <button class="suggestion" type="button"
                             data-question="结合我的策略和复盘，追高前应该核对什么？">
@@ -119,7 +124,7 @@
     <p style="padding:24px;text-align:center;">请启用 JavaScript 以使用智能问答。</p>
 </noscript>
 
-<script type="module" src="/front/assets/js/chat.js?v=overview-1"></script>
-<script type="module" src="/front/assets/js/workspace.js?v=overview-1"></script>
+<script type="module" src="/front/assets/js/chat.js?v=workspace-3"></script>
+<script type="module" src="/front/assets/js/workspace.js?v=workspace-3"></script>
 </body>
 </html>

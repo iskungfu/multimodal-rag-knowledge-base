@@ -1,13 +1,11 @@
-/* Design tokens — Shopkeeper Brain
-   Style: Minimalism / Swiss, knowledge blue on neutral slate
-   Source: ui-ux-pro-max design-system (light), verified contrast pairs */
+/* Shared visual system, informed by the Tabler vertical dashboard. */
 
 :root {
     color-scheme: light;
 
     /* Typography */
-    --font-sans: "Plus Jakarta Sans", "Inter", "PingFang SC", "HarmonyOS Sans SC",
-    "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas,
     "Liberation Mono", monospace;
 
@@ -26,33 +24,33 @@
     --weight-bold: 700;
 
     /* Color — primary */
-    --color-primary: #2563eb;
-    --color-primary-hover: #1d4ed8;
-    --color-primary-active: #1e40af;
-    --color-primary-soft: #eff6ff;
-    --color-primary-border: #bfdbfe;
+    --color-primary: #206bc4;
+    --color-primary-hover: #185ba8;
+    --color-primary-active: #164f91;
+    --color-primary-soft: #edf4fc;
+    --color-primary-border: #aecbeb;
     --color-on-primary: #ffffff;
 
     --color-secondary: #0891b2;
     --color-accent: #d97706;
 
     /* Color — surfaces */
-    --color-bg: #f8fafc;
+    --color-bg: #f6f8fb;
     --color-surface: #ffffff;
-    --color-surface-muted: #f1f5fd;
-    --color-surface-sunken: #eef2f9;
+    --color-surface-muted: #f1f4f8;
+    --color-surface-sunken: #e9eef5;
     --color-overlay: rgba(15, 23, 42, 0.48);
 
     /* Color — text */
-    --color-text: #0f172a;
-    --color-text-muted: #475569;
-    --color-text-subtle: #64748b;
+    --color-text: #182433;
+    --color-text-muted: #47566b;
+    --color-text-subtle: #617086;
     --color-text-inverse: #f8fafc;
 
     /* Color — lines */
-    --color-border: #e4ecfc;
-    --color-border-strong: #cbd5e1;
-    --color-divider: #edf2fb;
+    --color-border: #dce3ec;
+    --color-border-strong: #bdc9d8;
+    --color-divider: #e9edf3;
 
     /* Color — semantic */
     --color-success: #047857;
@@ -65,6 +63,9 @@
     --color-warning-border: #fde68a;
 
     --color-danger: #dc2626;
+    --color-danger-solid: #dc2626;
+    --color-danger-solid-hover: #b91c1c;
+    --color-on-danger: #ffffff;
     --color-danger-soft: #fef2f2;
     --color-danger-border: #fecaca;
 
@@ -84,11 +85,11 @@
     --space-16: 64px;
 
     /* Radius */
-    --radius-xs: 6px;
-    --radius-sm: 8px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --radius-xl: 18px;
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
     --radius-full: 999px;
 
     /* Elevation */
@@ -106,6 +107,45 @@
 
     /* Layout */
     --header-h: 64px;
-    --container: 1120px;
+    --container: 1480px;
     --thread: 820px;
+    --workspace-width: 232px;
+    --sidebar-bg: #182433;
+    --sidebar-text: #c1cedd;
+    --sidebar-active: #283e59;
+    --sidebar-border: #34465b;
+    --market-up: #c33948;
+    --market-down: #087f5b;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: #111b27;
+    --color-surface: #182433;
+    --color-surface-muted: #213146;
+    --color-surface-sunken: #14202e;
+    --color-text: #e7edf6;
+    --color-text-muted: #c0ccdb;
+    --color-text-subtle: #a0b1c5;
+    --color-border: #314357;
+    --color-border-strong: #61758c;
+    --color-divider: #2b3c50;
+    --color-primary: #83baff;
+    --color-primary-hover: #b3d4ff;
+    --color-primary-active: #649ded;
+    --color-primary-soft: #213c5c;
+    --color-primary-border: #496f9c;
+    --color-on-primary: #111b27;
+    --color-success: #77d5b6;
+    --color-success-soft: #203a35;
+    --color-success-border: #45665b;
+    --color-danger: #ff9399;
+    --color-danger-soft: #392b34;
+    --color-danger-border: #76505b;
+    --color-warning: #ebbf75;
+    --color-warning-soft: #342f27;
+    --color-warning-border: #776447;
+    --market-up: #ff9399;
+    --market-down: #6fd4b1;
+    --sidebar-bg: #101a27;
 }

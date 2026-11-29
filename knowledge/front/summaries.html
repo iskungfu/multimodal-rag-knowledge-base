@@ -1,27 +1,45 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>每日投资摘要与关注 · 掌柜智脑</title><link rel="icon" href="/front/assets/img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/front/assets/css/tokens.css?v=overview-1"><link rel="stylesheet" href="/front/assets/css/base.css?v=overview-1"><link rel="stylesheet" href="/front/assets/css/components.css?v=overview-1"><link rel="stylesheet" href="/front/assets/css/chat.css?v=overview-1"><link rel="stylesheet" href="/front/assets/css/workspace.css?v=overview-1"></head>
-<body data-page="overview" data-api-port="8001"><a class="skip-link" href="#main">跳到主要内容</a><header class="app-header"><div class="header-inner"></div></header>
-<main id="main" class="workspace-content"><h1>每日投资摘要与关注</h1><p>查看有日期与来源的摘要，管理关注股票。</p><details class="review-panel summary-panel" id="summaryPanel" open>
-            <summary>每日投资摘要与关注股票</summary>
-            <p class="answer-note">Asia/Shanghai 收盘后生成；离线期间可手动补生成。关注列表不代表实际持仓。</p>
-            <form id="watchForm" class="summary-controls">
-                <label for="watchQuery">关注股票</label>
-                <input id="watchQuery" maxlength="80" required placeholder="完整股票名称或代码">
-                <button class="btn btn-primary btn-sm" id="watchAdd" type="submit">添加关注</button>
-            </form>
-            <p id="watchStatus" role="status" aria-live="polite"></p>
-            <ul id="watchList" class="watch-list"></ul>
-            <div class="summary-controls">
-                <label for="summaryDate">收盘日期</label>
-                <input id="summaryDate" type="date" required>
-                <button class="btn btn-primary btn-sm" id="summaryGenerate" type="button">生成 / 补生成</button>
-                <button class="btn btn-ghost btn-sm" id="summaryRetry" type="button">重试 / 重新生成</button>
-                <button class="btn btn-ghost btn-sm" id="summaryRefresh" type="button">刷新</button>
-            </div>
-            <p id="summaryStatus" role="status" aria-live="polite"></p>
-            <div id="summaryContent" class="summary-content"></div>
-            <details><summary>最近摘要记录</summary><ul id="summaryHistory" class="summary-history"></ul></details>
-        </details></main><script type="module" src="/front/assets/js/workspace.js?v=overview-1"></script>
-<script type="module" src="/front/assets/js/summaries.js?v=overview-1"></script>
-</body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>每日摘要 · 掌柜智脑</title>
+<link rel="icon" href="/front/assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/front/assets/css/tokens.css?v=workspace-3">
+<link rel="stylesheet" href="/front/assets/css/base.css?v=workspace-3">
+<link rel="stylesheet" href="/front/assets/css/components.css?v=workspace-3">
+<link rel="stylesheet" href="/front/assets/css/chat.css?v=workspace-3">
+<link rel="stylesheet" href="/front/assets/css/workspace.css?v=workspace-3">
+</head>
+<body data-page="summaries" data-api-port="8001">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="app-header"><div class="header-inner"></div></header>
+<main id="main" class="workspace-content">
+<div class="page-heading"><div><h1>每日摘要</h1><p>把市场、关注股票和个人策略放在一起，查看有来源的每日记录。</p></div></div>
+<div class="work-grid summary-layout">
+<section class="work-panel" id="summaryPanel" aria-labelledby="dailySummaryTitle">
+    <div class="work-panel-head"><div><h2 id="dailySummaryTitle">投资摘要</h2><p>收盘后生成，历史内容保留当时的日期与配置。</p></div><button class="btn btn-secondary btn-sm" id="summaryRefresh" type="button">刷新</button></div>
+    <div class="summary-toolbar"><div class="summary-controls">
+        <label for="summaryDate">收盘日期</label><input id="summaryDate" type="date" required>
+        <button class="btn btn-primary btn-sm" id="summaryGenerate" type="button">生成 / 补生成</button>
+        <button class="btn btn-secondary btn-sm" id="summaryRetry" type="button">重试 / 重新生成</button>
+    </div></div>
+    <div class="work-panel-body"><p id="summaryStatus" role="status" aria-live="polite"></p><div id="summaryContent" class="summary-content"></div></div>
+</section>
+<div>
+    <section class="work-panel" aria-labelledby="watchTitle">
+        <div class="work-panel-head"><div><h2 id="watchTitle">我的关注</h2><p>关注列表不代表实际持仓。</p></div></div>
+        <div class="work-panel-body"><form id="watchForm" class="form-stack">
+            <label for="watchQuery">股票名称或代码</label><input id="watchQuery" maxlength="80" required placeholder="例如：平安银行或 000001">
+            <button class="btn btn-primary" id="watchAdd" type="submit">添加关注</button>
+        </form><p id="watchStatus" role="status" aria-live="polite"></p><ul id="watchList" class="watch-list"></ul></div>
+    </section>
+    <details class="review-panel section-gap" open><summary>最近摘要记录</summary><ul id="summaryHistory" class="summary-history"></ul></details>
+</div>
+</div>
+</main>
+<script type="module" src="/front/assets/js/workspace.js?v=workspace-3"></script>
+<script type="module" src="/front/assets/js/summaries.js?v=workspace-3"></script>
+</body>
+</html>

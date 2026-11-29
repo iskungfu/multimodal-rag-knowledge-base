@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-29",
+  "kind": "browser screenshots, not generated artwork",
+  "base_commit": "ad37e89500b7772c05ee7e209ae5959ec85a9d43",
+  "checked_source_sha256": "7bc368bbfad7e0f5ce75a3ebb60776fd8ac6da37130339446f3c5a3f66072ab6",
+  "check_source_unchanged": true,
+  "overview_dependencies_unchanged": {
+    "knowledge/front/overview.html": "658b8023109ad922205cad3a434950476ba0032453c43c36c353155001863d37",
+    "knowledge/front/assets/img/logo.svg": "3f044b51b72fe44066318047f627097a344e33b456e18db9657efe17585846da",
+    "knowledge/front/assets/css/tokens.css": "270df93f1915c481b6e8bccd1293bd4d8070342cd37647f7354ec0e6b9019765",
+    "knowledge/front/assets/css/base.css": "5d585bbcd7ad345c56e333942f5df48d0f39b931dabc12653eeda89943dac0d3",
+    "knowledge/front/assets/css/components.css": "11776b46af7d69fa977b6558525e5a40a4a2aa5f112154f9f99fcbb1a8550a10",
+    "knowledge/front/assets/css/workspace.css": "60883c2426b4f7f15cf984421bff766f869233a7aa095f4cd1b8222a49ff2e74",
+    "knowledge/front/assets/css/overview.css": "6a29cc80002dde2e11411724337b860c611e5200a3187c8abaa98abaaf209e1f",
+    "knowledge/front/assets/js/workspace.js": "e0b132ecb4f529e8576cac11c1fea207a971a9c14fd0a138ca1b499402e7e30b",
+    "knowledge/front/assets/js/overview.js": "f2851794a1a81d8467936081fc9d76c47c98f0e6ed63a5b50e14d5879f505bd5",
+    "knowledge/front/assets/js/ui.js": "0349a706126f069c4a8f4cf4d368a9e14f2fa7418ea40f567c39d72ac9a50a33",
+    "knowledge/front/assets/js/api.js": "c5a671bbfac170f361b73f03f781c8e614adbef9c87a51490f5a6157fd704b75"
+  },
+  "before_capture_note": "Captured by the newly added regression before moving reviewStatus; full source digest was not sampled at that red run. The review HTML digest is recorded.",
+  "screenshots": [
+    {
+      "file": "overview-dark.png",
+      "sha256": "24f89b54c43c6e645847d301ab57e4b94a5acf70da0042edfb455d0fe5fd7a35",
+      "image_size": [
+        1440,
+        1681
+      ],
+      "viewport": [
+        1440,
+        1000
+      ],
+      "origin": "existing read-only local overview capture",
+      "capture_source_sha256": "f3d23ca950ba8293122c8e23f8d81ce837a15840f0825c5d8d4f46dc2215dc46",
+      "review_html_sha256": null
+    },
+    {
+      "file": "overview-desktop.png",
+      "sha256": "ab546288e249a00602115c001d509b8c30cb44be2b1eb234c261f0ac16d58145",
+      "image_size": [
+        1440,
+        1702
+      ],
+      "viewport": [
+        1440,
+        1000
+      ],
+      "origin": "existing read-only local overview capture",
+      "capture_source_sha256": "f3d23ca950ba8293122c8e23f8d81ce837a15840f0825c5d8d4f46dc2215dc46",
+      "review_html_sha256": null
+    },
+    {
+      "file": "overview-mobile.png",
+      "sha256": "011f960bfc8aa2d58972faafd46aead9602b41f7d8f4f6f5aecf1474adfd42bc",
+      "image_size": [
+        390,
+        3132
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "origin": "existing read-only local overview capture",
+      "capture_source_sha256": "f3d23ca950ba8293122c8e23f8d81ce837a15840f0825c5d8d4f46dc2215dc46",
+      "review_html_sha256": null
+    },
+    {
+      "file": "review-feedback-after.png",
+      "sha256": "52dcae43cab11cad067bb51f60105f370eff4f5391d687e7071b740d446cd6f5",
+      "image_size": [
+        1440,
+        1000
+      ],
+      "viewport": [
+        1440,
+        1000
+      ],
+      "origin": "isolated HTTP fixture browser capture",
+      "capture_source_sha256": "7bc368bbfad7e0f5ce75a3ebb60776fd8ac6da37130339446f3c5a3f66072ab6",
+      "review_html_sha256": "d916aae1151ed780e3dcfb2a6b735b060a8b7c849749a3e4ba0a4dd9b7193be0"
+    },
+    {
+      "file": "review-feedback-before.png",
+      "sha256": "01649588eaf406c347c136a44aeaabc80cf3619f5c21c3b06c29a213e8a1b481",
+      "image_size": [
+        1440,
+        1000
+      ],
+      "viewport": [
+        1440,
+        1000
+      ],
+      "origin": "isolated HTTP fixture browser capture",
+      "capture_source_sha256": null,
+      "review_html_sha256": "36f1ef0f1fb4fd3e227639792b9e047184ad5dced3578c44f1b525f3f4cb9cdd"
+    }
+  ]
+}
