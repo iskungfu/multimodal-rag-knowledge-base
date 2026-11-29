@@ -116,7 +116,8 @@ class AIClients(BaseClientManager):
                 device=device,
                 use_fp16=fp16
             )
-            return bge_m3_ef
+            from knowledge.utils.clients.inference import reuse_embedding_probe
+            return reuse_embedding_probe(bge_m3_ef)
         except EnvironmentError as e:
             raise
 
@@ -152,7 +153,8 @@ class AIClients(BaseClientManager):
                 use_fp16=use_fp16,
                 device=device
             )
-            return reranker
+            from knowledge.utils.clients.inference import reuse_reranker_probe
+            return reuse_reranker_probe(reranker)
         except EnvironmentError:
             raise
         except Exception as e:

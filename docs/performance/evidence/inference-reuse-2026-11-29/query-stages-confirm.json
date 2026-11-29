@@ -1,0 +1,549 @@
+{
+  "export_schema": 1,
+  "original_report": "query-stages-confirm/report.json",
+  "original_report_sha256": "b5707a6562be0e4bf07e852f190428cb0af4d2774d1ddd8962538766a7616d37",
+  "passed": false,
+  "provenance": {
+    "started_at": "2026-11-29T08:35:14.769408+00:00",
+    "finished_at": "2026-11-29T08:37:43.317578+00:00",
+    "python": "3.12.13",
+    "source_unchanged": true,
+    "changed_files": [],
+    "start": {
+      "commit": "88d061a2308bfdd9b4bdef41f3eaa76d99aa9445",
+      "source_sha256": "46c16a315e49032825eedbda3ce8127c04b7a741a36b77d278f0f9012edb1008",
+      "changed_scope_file_sha256": {
+        "knowledge/investment/generation.py": "6451f235c7109b15c90741f16666d158903535a417d77f1312bc5f444a2932ee",
+        "knowledge/utils/clients/ai_clients.py": "6845a18420c921502a7486a26f032023e502f568114ed84ca624918c778f0a29",
+        "knowledge/test/test_runtime.py": "6ff0a5cbadfd069f3686fa9d0b7686099376102085ab127bcf126ab893ca4d60",
+        "scripts/diagnose_rag_latency.py": "f49b515aeb66ed7cd8354fc1910551a5d19a149ed46a383b930970d042c9a9d0"
+      }
+    },
+    "end": {
+      "commit": "88d061a2308bfdd9b4bdef41f3eaa76d99aa9445",
+      "source_sha256": "46c16a315e49032825eedbda3ce8127c04b7a741a36b77d278f0f9012edb1008",
+      "changed_scope_file_sha256": {
+        "knowledge/investment/generation.py": "6451f235c7109b15c90741f16666d158903535a417d77f1312bc5f444a2932ee",
+        "knowledge/utils/clients/ai_clients.py": "6845a18420c921502a7486a26f032023e502f568114ed84ca624918c778f0a29",
+        "knowledge/test/test_runtime.py": "6ff0a5cbadfd069f3686fa9d0b7686099376102085ab127bcf126ab893ca4d60",
+        "scripts/diagnose_rag_latency.py": "f49b515aeb66ed7cd8354fc1910551a5d19a149ed46a383b930970d042c9a9d0"
+      }
+    }
+  },
+  "mode": "query",
+  "fixture_sha256": "0df9fdd38d80fa3f6213b20de3aee85d094524b3c0d00aa9d69a89befbc43d4b",
+  "environment": {
+    "torch": "2.13.0+cpu",
+    "torch_threads": 8,
+    "cuda_available": false,
+    "BGE_DEVICE": "cpu",
+    "BGE_FP16": "False",
+    "BGE_RERANKER_DEVICE": "cpu",
+    "BGE_RERANKER_FP16": "0",
+    "LLM_DEFAULT_MODEL": "spark-x2.6"
+  },
+  "diagnostic_budget_seconds": 15,
+  "latency_seconds": {
+    "n": 5,
+    "min": 20.9801,
+    "median": 24.8042,
+    "max": 34.4776
+  },
+  "stage_seconds": {
+    "investment_graph": {
+      "n": 5,
+      "min": 20.9727,
+      "median": 24.7909,
+      "max": 34.4637
+    },
+    "llm_request": {
+      "n": 5,
+      "min": 5.4637,
+      "median": 11.0254,
+      "max": 20.6935
+    },
+    "query_embedding": {
+      "n": 5,
+      "min": 0.6461,
+      "median": 0.741,
+      "max": 0.7589
+    },
+    "rerank": {
+      "n": 5,
+      "min": 12.7447,
+      "median": 13.0022,
+      "max": 14.497
+    },
+    "search_knowledge": {
+      "n": 5,
+      "min": 0.2269,
+      "median": 0.2583,
+      "max": 0.2999
+    },
+    "search_personal": {
+      "n": 5,
+      "min": 0.0031,
+      "median": 0.0032,
+      "max": 0.0169
+    },
+    "search_review": {
+      "n": 5,
+      "min": 0.0023,
+      "median": 0.0034,
+      "max": 0.0052
+    },
+    "selection_bind": {
+      "n": 5,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0001
+    },
+    "selection_total": {
+      "n": 5,
+      "min": 5.4782,
+      "median": 11.0387,
+      "max": 20.7068
+    }
+  },
+  "all_valid": true,
+  "within_diagnostic_budget": false,
+  "runs": [
+    {
+      "iteration": 1,
+      "seconds": 28.892585,
+      "valid": true,
+      "events": [
+        {
+          "stage": "query_embedding",
+          "seconds": 0.663883
+        },
+        {
+          "stage": "search_personal",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.016948
+        },
+        {
+          "stage": "search_knowledge",
+          "count": 6,
+          "content_sha256": [
+            "4dd08cc399c777908983e715d4677a0cea7735e90cb86d79a74956f260fca7f4",
+            "f1db1e28cc2099820c54c5cd5d5ca66089b606e63bbb60212b78a33d0fe3c78e",
+            "6a4fffdf31175e72f9c8384430b28e65516b942f084405739594a249b27da416",
+            "edc975aea8e6a8b4e77a65297e59e40afb8bfdc66cdba9f77b3a2d51997a5592",
+            "81485c2d071a252c535244106f46adcff6aa3ee9a24739678f2bcd6713106913",
+            "d5cd6d69e5b97ff5a9ba445a049e30dc8703023db5535c8fa0515af34db6b726"
+          ],
+          "seconds": 0.293168
+        },
+        {
+          "stage": "search_review",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.005163
+        },
+        {
+          "stage": "rerank",
+          "candidates": 6,
+          "input_sha256": "8b488118b431f10232cf659cd3387578354e1399428d1fa6640f649275f68056",
+          "seconds": 13.002232
+        },
+        {
+          "stage": "llm_request",
+          "usage": {
+            "completion_tokens": 787,
+            "prompt_tokens": 1677,
+            "total_tokens": 2464,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 766,
+              "rejected_prediction_tokens": null
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 1664
+            }
+          },
+          "finish_reason": "stop",
+          "seconds": 14.817526
+        },
+        {
+          "stage": "selection_bind",
+          "seconds": 9.6e-05
+        },
+        {
+          "stage": "selection_total",
+          "seconds": 14.872763
+        },
+        {
+          "stage": "investment_graph",
+          "rerank_status": "completed",
+          "selection_status": "completed",
+          "selection_error": "",
+          "routes": {
+            "personal": "empty",
+            "knowledge": "retrieved",
+            "review": "empty"
+          },
+          "selected_ids": [
+            "470750792980908268",
+            "470750792980908224"
+          ],
+          "seconds": 28.86672
+        }
+      ]
+    },
+    {
+      "iteration": 2,
+      "seconds": 34.477621,
+      "valid": true,
+      "events": [
+        {
+          "stage": "query_embedding",
+          "seconds": 0.646078
+        },
+        {
+          "stage": "search_personal",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.003234
+        },
+        {
+          "stage": "search_knowledge",
+          "count": 6,
+          "content_sha256": [
+            "4dd08cc399c777908983e715d4677a0cea7735e90cb86d79a74956f260fca7f4",
+            "f1db1e28cc2099820c54c5cd5d5ca66089b606e63bbb60212b78a33d0fe3c78e",
+            "6a4fffdf31175e72f9c8384430b28e65516b942f084405739594a249b27da416",
+            "edc975aea8e6a8b4e77a65297e59e40afb8bfdc66cdba9f77b3a2d51997a5592",
+            "81485c2d071a252c535244106f46adcff6aa3ee9a24739678f2bcd6713106913",
+            "d5cd6d69e5b97ff5a9ba445a049e30dc8703023db5535c8fa0515af34db6b726"
+          ],
+          "seconds": 0.299921
+        },
+        {
+          "stage": "search_review",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.002285
+        },
+        {
+          "stage": "rerank",
+          "candidates": 6,
+          "input_sha256": "8b488118b431f10232cf659cd3387578354e1399428d1fa6640f649275f68056",
+          "seconds": 12.796746
+        },
+        {
+          "stage": "llm_request",
+          "usage": {
+            "completion_tokens": 1310,
+            "prompt_tokens": 1677,
+            "total_tokens": 2987,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 1289,
+              "rejected_prediction_tokens": null
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 1664
+            }
+          },
+          "finish_reason": "stop",
+          "seconds": 20.693478
+        },
+        {
+          "stage": "selection_bind",
+          "seconds": 6.4e-05
+        },
+        {
+          "stage": "selection_total",
+          "seconds": 20.706779
+        },
+        {
+          "stage": "investment_graph",
+          "rerank_status": "completed",
+          "selection_status": "completed",
+          "selection_error": "",
+          "routes": {
+            "personal": "empty",
+            "knowledge": "retrieved",
+            "review": "empty"
+          },
+          "selected_ids": [
+            "470750792980908268",
+            "470750792980908224"
+          ],
+          "seconds": 34.463733
+        }
+      ]
+    },
+    {
+      "iteration": 3,
+      "seconds": 24.804158,
+      "valid": true,
+      "events": [
+        {
+          "stage": "query_embedding",
+          "seconds": 0.740963
+        },
+        {
+          "stage": "search_personal",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.004257
+        },
+        {
+          "stage": "search_knowledge",
+          "count": 6,
+          "content_sha256": [
+            "4dd08cc399c777908983e715d4677a0cea7735e90cb86d79a74956f260fca7f4",
+            "f1db1e28cc2099820c54c5cd5d5ca66089b606e63bbb60212b78a33d0fe3c78e",
+            "6a4fffdf31175e72f9c8384430b28e65516b942f084405739594a249b27da416",
+            "edc975aea8e6a8b4e77a65297e59e40afb8bfdc66cdba9f77b3a2d51997a5592",
+            "81485c2d071a252c535244106f46adcff6aa3ee9a24739678f2bcd6713106913",
+            "d5cd6d69e5b97ff5a9ba445a049e30dc8703023db5535c8fa0515af34db6b726"
+          ],
+          "seconds": 0.251821
+        },
+        {
+          "stage": "search_review",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.003431
+        },
+        {
+          "stage": "rerank",
+          "candidates": 6,
+          "input_sha256": "8b488118b431f10232cf659cd3387578354e1399428d1fa6640f649275f68056",
+          "seconds": 12.744666
+        },
+        {
+          "stage": "llm_request",
+          "usage": {
+            "completion_tokens": 560,
+            "prompt_tokens": 1677,
+            "total_tokens": 2237,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 539,
+              "rejected_prediction_tokens": null
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 1664
+            }
+          },
+          "finish_reason": "stop",
+          "seconds": 11.025384
+        },
+        {
+          "stage": "selection_bind",
+          "seconds": 4.9e-05
+        },
+        {
+          "stage": "selection_total",
+          "seconds": 11.038731
+        },
+        {
+          "stage": "investment_graph",
+          "rerank_status": "completed",
+          "selection_status": "completed",
+          "selection_error": "",
+          "routes": {
+            "personal": "empty",
+            "knowledge": "retrieved",
+            "review": "empty"
+          },
+          "selected_ids": [
+            "470750792980908268",
+            "470750792980908224"
+          ],
+          "seconds": 24.790892
+        }
+      ]
+    },
+    {
+      "iteration": 4,
+      "seconds": 21.419831,
+      "valid": true,
+      "events": [
+        {
+          "stage": "query_embedding",
+          "seconds": 0.755406
+        },
+        {
+          "stage": "search_personal",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.003152
+        },
+        {
+          "stage": "search_knowledge",
+          "count": 6,
+          "content_sha256": [
+            "4dd08cc399c777908983e715d4677a0cea7735e90cb86d79a74956f260fca7f4",
+            "f1db1e28cc2099820c54c5cd5d5ca66089b606e63bbb60212b78a33d0fe3c78e",
+            "6a4fffdf31175e72f9c8384430b28e65516b942f084405739594a249b27da416",
+            "edc975aea8e6a8b4e77a65297e59e40afb8bfdc66cdba9f77b3a2d51997a5592",
+            "81485c2d071a252c535244106f46adcff6aa3ee9a24739678f2bcd6713106913",
+            "d5cd6d69e5b97ff5a9ba445a049e30dc8703023db5535c8fa0515af34db6b726"
+          ],
+          "seconds": 0.258281
+        },
+        {
+          "stage": "search_review",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.003657
+        },
+        {
+          "stage": "rerank",
+          "candidates": 6,
+          "input_sha256": "8b488118b431f10232cf659cd3387578354e1399428d1fa6640f649275f68056",
+          "seconds": 13.720171
+        },
+        {
+          "stage": "llm_request",
+          "usage": {
+            "completion_tokens": 275,
+            "prompt_tokens": 1677,
+            "total_tokens": 1952,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 254,
+              "rejected_prediction_tokens": null
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 1664
+            }
+          },
+          "finish_reason": "stop",
+          "seconds": 6.640743
+        },
+        {
+          "stage": "selection_bind",
+          "seconds": 4.7e-05
+        },
+        {
+          "stage": "selection_total",
+          "seconds": 6.655288
+        },
+        {
+          "stage": "investment_graph",
+          "rerank_status": "completed",
+          "selection_status": "completed",
+          "selection_error": "",
+          "routes": {
+            "personal": "empty",
+            "knowledge": "retrieved",
+            "review": "empty"
+          },
+          "selected_ids": [
+            "470750792980908268",
+            "470750792980908224"
+          ],
+          "seconds": 21.402373
+        }
+      ]
+    },
+    {
+      "iteration": 5,
+      "seconds": 20.980144,
+      "valid": true,
+      "events": [
+        {
+          "stage": "query_embedding",
+          "seconds": 0.7589
+        },
+        {
+          "stage": "search_personal",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.00313
+        },
+        {
+          "stage": "search_knowledge",
+          "count": 6,
+          "content_sha256": [
+            "4dd08cc399c777908983e715d4677a0cea7735e90cb86d79a74956f260fca7f4",
+            "f1db1e28cc2099820c54c5cd5d5ca66089b606e63bbb60212b78a33d0fe3c78e",
+            "6a4fffdf31175e72f9c8384430b28e65516b942f084405739594a249b27da416",
+            "edc975aea8e6a8b4e77a65297e59e40afb8bfdc66cdba9f77b3a2d51997a5592",
+            "81485c2d071a252c535244106f46adcff6aa3ee9a24739678f2bcd6713106913",
+            "d5cd6d69e5b97ff5a9ba445a049e30dc8703023db5535c8fa0515af34db6b726"
+          ],
+          "seconds": 0.226921
+        },
+        {
+          "stage": "search_review",
+          "count": 0,
+          "content_sha256": [],
+          "seconds": 0.002558
+        },
+        {
+          "stage": "rerank",
+          "candidates": 6,
+          "input_sha256": "8b488118b431f10232cf659cd3387578354e1399428d1fa6640f649275f68056",
+          "seconds": 14.496985
+        },
+        {
+          "stage": "llm_request",
+          "usage": {
+            "completion_tokens": 227,
+            "prompt_tokens": 1677,
+            "total_tokens": 1904,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 206,
+              "rejected_prediction_tokens": null
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 1664
+            }
+          },
+          "finish_reason": "stop",
+          "seconds": 5.463706
+        },
+        {
+          "stage": "selection_bind",
+          "seconds": 3.6e-05
+        },
+        {
+          "stage": "selection_total",
+          "seconds": 5.478168
+        },
+        {
+          "stage": "investment_graph",
+          "rerank_status": "completed",
+          "selection_status": "completed",
+          "selection_error": "",
+          "routes": {
+            "personal": "empty",
+            "knowledge": "retrieved",
+            "review": "empty"
+          },
+          "selected_ids": [
+            "470750792980908268",
+            "470750792980908224"
+          ],
+          "seconds": 20.972705
+        }
+      ]
+    }
+  ],
+  "cleanup_all_succeeded": true,
+  "cleanup_check_count": 9
+}

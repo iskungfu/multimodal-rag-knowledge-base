@@ -1,0 +1,340 @@
+{
+  "export_schema": 1,
+  "original_report": "embedding-final/report.json",
+  "original_report_sha256": "e1592a3d376945c5fec690dd8787fd5f364e7e86891cd52caeb5aca63483d8d6",
+  "passed": true,
+  "provenance": {
+    "started_at": "2026-11-29T09:20:33.562357+00:00",
+    "finished_at": "2026-11-29T09:23:14.833063+00:00",
+    "python": "3.12.13",
+    "source_unchanged": true,
+    "changed_files": [],
+    "start": {
+      "commit": "88d061a2308bfdd9b4bdef41f3eaa76d99aa9445",
+      "source_sha256": "0f8d86f0bdec08f9b31d70ff0a0b7daeb8ecd8921962f2ada66088b13f85bef2",
+      "changed_scope_file_sha256": {
+        "knowledge/investment/generation.py": "0053ba8122d1933f666913fc1cdb723933dcb71bfd7d8ccc99455b14bb0ba2eb",
+        "knowledge/utils/clients/ai_clients.py": "13f409cdeaf2bfac49a8153161ced9e8db85b6ace19adf329186b5f31d5d3e17",
+        "knowledge/utils/clients/inference.py": "33a8622ff5adcd49b7b2f0586f58fdac52bf1abf2a3cf3c0d8ea298e7038b924",
+        "knowledge/test/test_runtime.py": "62bc20950574ba85deeb207ccc53e76368bde6a3e63688adf980bd77b4089a24",
+        "knowledge/test/investment/test_inference_budget.py": "6959a9f1976c235e0a313e00bf81cfc08a3305e99cbff286baa0aef84ae1f925",
+        "scripts/diagnose_rag_latency.py": "b0ad8a72f0f970ebb13c3962330d98aea62c76a8c8a110be77a3a810d5461797",
+        "scripts/verify_inference_reuse.py": "fb55d1f39e6de57a7f3a0b64610dfa6341bf6886e3c01ee4d6c6ed26d553e6fc"
+      }
+    },
+    "end": {
+      "commit": "88d061a2308bfdd9b4bdef41f3eaa76d99aa9445",
+      "source_sha256": "0f8d86f0bdec08f9b31d70ff0a0b7daeb8ecd8921962f2ada66088b13f85bef2",
+      "changed_scope_file_sha256": {
+        "knowledge/investment/generation.py": "0053ba8122d1933f666913fc1cdb723933dcb71bfd7d8ccc99455b14bb0ba2eb",
+        "knowledge/utils/clients/ai_clients.py": "13f409cdeaf2bfac49a8153161ced9e8db85b6ace19adf329186b5f31d5d3e17",
+        "knowledge/utils/clients/inference.py": "33a8622ff5adcd49b7b2f0586f58fdac52bf1abf2a3cf3c0d8ea298e7038b924",
+        "knowledge/test/test_runtime.py": "62bc20950574ba85deeb207ccc53e76368bde6a3e63688adf980bd77b4089a24",
+        "knowledge/test/investment/test_inference_budget.py": "6959a9f1976c235e0a313e00bf81cfc08a3305e99cbff286baa0aef84ae1f925",
+        "scripts/diagnose_rag_latency.py": "b0ad8a72f0f970ebb13c3962330d98aea62c76a8c8a110be77a3a810d5461797",
+        "scripts/verify_inference_reuse.py": "fb55d1f39e6de57a7f3a0b64610dfa6341bf6886e3c01ee4d6c6ed26d553e6fc"
+      }
+    }
+  },
+  "mode": "embedding",
+  "fixture_sha256": "0df9fdd38d80fa3f6213b20de3aee85d094524b3c0d00aa9d69a89befbc43d4b",
+  "environment": {
+    "versions": {
+      "torch": "2.13.0",
+      "FlagEmbedding": "1.3.5",
+      "pymilvus": "2.6.6",
+      "transformers": "4.57.3"
+    },
+    "threads": 8,
+    "device": "cpu",
+    "memory": {
+      "available_mb": 6768,
+      "process_rss_mb": 519
+    }
+  },
+  "max_length": 512,
+  "untruncated_tokens": [
+    562,
+    413,
+    433,
+    448,
+    434,
+    462,
+    386,
+    427
+  ],
+  "sdk_implementation": {
+    "sha256": "394241d068354210c82fc89d4540b481becd09f62bf0c902df7019a8a5d4bbc5",
+    "name": "m3.py"
+  },
+  "workloads": {
+    "book_8_chunks": {
+      "measurements": [
+        {
+          "iteration": 1,
+          "reuse": false,
+          "seconds": 17.36791989998892,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 1,
+          "reuse": true,
+          "seconds": 9.868047800002387,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 2,
+          "reuse": true,
+          "seconds": 10.460263899993151,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 2,
+          "reuse": false,
+          "seconds": 17.718527899996843,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 3,
+          "reuse": false,
+          "seconds": 17.440386399975978,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 3,
+          "reuse": true,
+          "seconds": 8.838916700013215,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 4,
+          "reuse": true,
+          "seconds": 9.176702900003875,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 4,
+          "reuse": false,
+          "seconds": 17.498196900007315,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 5,
+          "reuse": false,
+          "seconds": 17.797288700006902,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 5,
+          "reuse": true,
+          "seconds": 9.268769099988276,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        }
+      ],
+      "baseline_seconds": {
+        "n": 5,
+        "min": 17.3679,
+        "median": 17.4982,
+        "max": 17.7973
+      },
+      "optimized_seconds": {
+        "n": 5,
+        "min": 8.8389,
+        "median": 9.2688,
+        "max": 10.4603
+      },
+      "all_equivalent": true,
+      "duplicate_removed": true
+    },
+    "question": {
+      "measurements": [
+        {
+          "iteration": 1,
+          "reuse": false,
+          "seconds": 0.5223999999871012,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 1,
+          "reuse": true,
+          "seconds": 0.3558543999970425,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 2,
+          "reuse": true,
+          "seconds": 0.35134110000217333,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 2,
+          "reuse": false,
+          "seconds": 0.528177100000903,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 3,
+          "reuse": false,
+          "seconds": 0.5253787000256125,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 3,
+          "reuse": true,
+          "seconds": 0.3200730999815278,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 4,
+          "reuse": true,
+          "seconds": 0.3166778000013437,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 4,
+          "reuse": false,
+          "seconds": 0.5061107999936212,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 5,
+          "reuse": false,
+          "seconds": 0.5065422999905422,
+          "transformer_forwards": 2,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        },
+        {
+          "iteration": 5,
+          "reuse": true,
+          "seconds": 0.326022399996873,
+          "transformer_forwards": 1,
+          "equivalent": true,
+          "max_dense_error": 0.0,
+          "max_sparse_error": 0.0,
+          "same_sparse_keys": true
+        }
+      ],
+      "baseline_seconds": {
+        "n": 5,
+        "min": 0.5061,
+        "median": 0.5224,
+        "max": 0.5282
+      },
+      "optimized_seconds": {
+        "n": 5,
+        "min": 0.3167,
+        "median": 0.326,
+        "max": 0.3559
+      },
+      "all_equivalent": true,
+      "duplicate_removed": true
+    }
+  },
+  "regression": {
+    "encode_documents": {
+      "equivalent": true,
+      "max_dense_error": 0.0,
+      "max_sparse_error": 0.0,
+      "same_sparse_keys": true
+    },
+    "encode_queries": {
+      "equivalent": true,
+      "max_dense_error": 0.0,
+      "max_sparse_error": 0.0,
+      "same_sparse_keys": true
+    },
+    "__call__": {
+      "equivalent": true,
+      "max_dense_error": 0.0,
+      "max_sparse_error": 0.0,
+      "same_sparse_keys": true
+    },
+    "concurrent_0": {
+      "equivalent": true,
+      "max_dense_error": 0.0,
+      "max_sparse_error": 0.0,
+      "same_sparse_keys": true
+    },
+    "concurrent_1": {
+      "equivalent": true,
+      "max_dense_error": 0.0,
+      "max_sparse_error": 0.0,
+      "same_sparse_keys": true
+    }
+  }
+}

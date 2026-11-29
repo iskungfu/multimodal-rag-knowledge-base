@@ -3,6 +3,7 @@ import json
 import math
 import os
 import re
+from urllib.parse import urlsplit
 
 from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, Field
@@ -82,6 +83,13 @@ class EvidenceSelector:
             {"reference": f"E{index + 1}", "source": document["source"], "content": document["content"]}
             for index, document in enumerate(documents)
         ], "market": market}
+        # Only the verified Spark MaaS model supports this request shape here.
+        # Other providers keep their own defaults; rollback restores the old call.
+        options = {}
+        if (os.getenv("EVIDENCE_SELECTOR_FAST", "1").lower() not in {"0", "false", "no"}
+                and os.environ["LLM_DEFAULT_MODEL"] == "spark-x2.6"
+                and urlsplit(os.environ["OPEN_API_BASE"]).hostname == "maas-api.cn-huabei-1.xf-yun.com"):
+            options["extra_body"] = {"thinking": {"type": "disabled"}}
         with OpenAI(base_url=os.environ["OPEN_API_BASE"], api_key=os.environ["OPEN_API_KEY"],
                     timeout=self.timeout, max_retries=0) as client:
             for attempt in range(self.attempts):
@@ -90,6 +98,7 @@ class EvidenceSelector:
                         model=os.environ["LLM_DEFAULT_MODEL"], temperature=0, max_tokens=3500,
                         messages=[{"role": "system", "content": prompt},
                                   {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
+                        **options,
                     )
                     if response.choices[0].finish_reason != "stop":
                         raise IncompleteSelection("模型输出不完整")
