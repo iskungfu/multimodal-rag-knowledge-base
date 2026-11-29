@@ -25,6 +25,7 @@ def main():
     commands = [[sys.executable, "-m", "ruff", "check", "knowledge", "scripts", "tests"],
                 ["git", "diff", "--check"], ["git", "diff", "--cached", "--check"]]
     commands.extend([node, "--check", str(path)] for path in sorted((ROOT / "knowledge/front/assets/js").glob("*.js")))
+    commands.extend([node, "--check", str(path)] for path in sorted((ROOT / "scripts").glob("*.mjs")))
     commands.append([node, str(ROOT / "node_modules/@playwright/test/cli.js"), "test"])
     commands.append([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short",
                      "knowledge/test/market", "knowledge/test/review", "knowledge/test/strategy",

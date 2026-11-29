@@ -10,4 +10,4 @@ Single-context layout: root GLOSSARY.md plus docs/adr/. See docs/agents/domain.m
 
 ### Development
 
-For local checks, service lifecycle, acceptance reports, or PowerShell searches, read docs/agents/development.md.
+For local checks, code review, UI captures, PR evidence, service lifecycle, or PowerShell searches, read docs/agents/development.md.

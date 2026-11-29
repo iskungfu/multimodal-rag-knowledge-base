@@ -1,40 +1,13 @@
-import {fileURLToPath} from 'node:url';
-import {resolve, sep} from 'node:path';
 import {test, expect} from '@playwright/test';
+import {installOfflineWorkspace, origin, profile, settings, latest} from './support/offline.mjs';
 
-const origin = 'http://workspace.test';
-const front = fileURLToPath(new URL('../../knowledge/front/', import.meta.url));
 const routes = [
     ['overview', '投资总览'], ['summaries', '每日摘要'], ['chat', '智能问答'],
     ['import', '策略与知识'], ['review', '交易复盘'], ['settings', '设置'],
 ];
-const profile = {risk_preference: 'unspecified', horizon: 'unspecified', preferred_sectors: [], notes: ''};
-const settings = {revision: 1, profile, modes: [], active_mode_id: null};
-const latest = {today: '2026-11-29', current: null, latest_success: null};
 
-// Real HTML and modules, synthetic HTTP responses. Undeclared traffic never reaches a service.
 async function fixture(page, context, allowedOrigins = [origin]) {
-    const unexpected = [], errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    await context.route('**/*', async route => {
-        const request = route.request(), url = new URL(request.url());
-        if (allowedOrigins.includes(url.origin) && request.method() === 'GET') {
-            if (url.pathname.startsWith('/front/')) {
-                const asset = resolve(front, decodeURIComponent(url.pathname.slice(7)));
-                if (asset.startsWith(resolve(front) + sep)) return route.fulfill({path: asset});
-            }
-            if (['/reviews', '/watchlist', '/daily-summaries', '/strategies', '/investor-settings/documents'].includes(url.pathname)
-                || url.pathname.startsWith('/history/')) return route.fulfill({json: {items: []}});
-            if (url.pathname === '/investor-settings') return route.fulfill({json: settings});
-            if (url.pathname === '/daily-summaries/latest') return route.fulfill({json: latest});
-            if (url.pathname.startsWith('/market/collection/')) return route.fulfill({json: {record: null}});
-            if (url.pathname === '/market/overview') return route.fulfill({status: 503, json: {detail: '测试行情暂不可用'}});
-            if (url.pathname === '/hello') return route.fulfill({json: {message: 'ok'}});
-        }
-        unexpected.push(`${request.method()} ${url.origin}${url.pathname}`);
-        await route.abort('blockedbyclient');
-    });
-    return () => { expect(errors).toEqual([]); expect(unexpected).toEqual([]); };
+    return (await installOfflineWorkspace(context, allowedOrigins)).assertClean;
 }
 
 test('六页导航、手机焦点、主题持久化与跨屏布局保持可用', async ({page, context}) => {
