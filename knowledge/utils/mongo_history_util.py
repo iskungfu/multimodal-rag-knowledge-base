@@ -26,6 +26,8 @@ from typing import List, Dict, Any, Optional
 from dotenv import load_dotenv
 
 from knowledge.utils.clients.storage_clients import StorageClients
+from knowledge.review.privacy import redact_text, redact_value
+from knowledge.utils.answer_policy import finalize_answer
 
 load_dotenv()
 
@@ -48,7 +50,10 @@ def save_chat_message(
         text: str,
         rewritten_query: str = "",
         item_names: Optional[List[str]] = None,
-        message_id: Optional[str] = None
+        message_id: Optional[str] = None,
+        citation_ids: Optional[List[str]] = None,
+        query_context: Optional[Dict[str, Any]] = None,
+        *, collection=None,
 ) -> str:
     """保存一条聊天消息，返回插入的文档 id（失败时返回空字符串）"""
     if not session_id or not text:
@@ -57,32 +62,36 @@ def save_chat_message(
     document = {
         "session_id": session_id,
         "role": role,
-        "text": text,
-        "rewritten_query": rewritten_query or "",
-        "item_names": item_names or [],
+        "text": finalize_answer(text, citation_ids or []) if role == "assistant" else redact_text(text),
+        "rewritten_query": redact_text(rewritten_query or ""),
+        "item_names": redact_value(item_names or []),
         "message_id": message_id,
+        "citation_ids": list(citation_ids or []) if role == "assistant" else [],
         "ts": time.time(),
     }
+    if role == "user" and query_context:
+        document["query_context"] = redact_value(query_context)
 
     try:
-        result = _get_collection().insert_one(document)
+        target = collection if collection is not None else _get_collection()
+        result = target.insert_one(document)
         return str(result.inserted_id)
     except Exception as e:
         # 历史保存失败不应该影响主流程
-        logger.error(f"保存聊天历史失败(session_id={session_id}): {e}")
+        logger.error("保存聊天历史失败")
         return ""
 
 
-def get_recent_messages(session_id: str, limit: int = 10) -> List[Dict[str, Any]]:
+def get_recent_messages(session_id: str, limit: int = 10, *, collection=None) -> List[Dict[str, Any]]:
     """读取某个 session 最近 limit 条聊天记录，按时间正序返回（老 -> 新）"""
     if not session_id:
         return []
 
     try:
-        collection = _get_collection()
+        collection = collection if collection is not None else _get_collection()
 
         # 1. 按时间倒序取最近 limit 条
-        cursor = collection.find({"session_id": session_id}).sort("ts", -1).limit(limit)
+        cursor = collection.find({"session_id": session_id}).sort([("ts", -1), ("_id", -1)]).limit(limit)
         messages = list(cursor)
 
         # 2. 反转为正序，便于按对话顺序拼提示词
@@ -92,20 +101,25 @@ def get_recent_messages(session_id: str, limit: int = 10) -> List[Dict[str, Any]
         for msg in messages:
             msg.pop("_id", None)
 
+        for msg in messages:
+            msg["text"] = finalize_answer(msg.get("text", ""), msg.get("citation_ids", [])) if msg.get("role") == "assistant" else redact_text(msg.get("text", ""))
+            msg["rewritten_query"] = redact_text(msg.get("rewritten_query") or "")
+            msg["item_names"] = redact_value(msg.get("item_names") or [])
         return messages
     except Exception as e:
-        logger.error(f"读取聊天历史失败(session_id={session_id}): {e}")
+        logger.error("读取聊天历史失败")
         return []
 
 
-def clear_history(session_id: str) -> int:
+def clear_history(session_id: str, *, collection=None) -> int:
     """清空某个 session 的全部聊天记录，返回删除数量"""
     if not session_id:
         return 0
 
     try:
-        result = _get_collection().delete_many({"session_id": session_id})
+        target = collection if collection is not None else _get_collection()
+        result = target.delete_many({"session_id": session_id})
         return result.deleted_count
     except Exception as e:
-        logger.error(f"清空聊天历史失败(session_id={session_id}): {e}")
+        logger.error("清空聊天历史失败")
         return 0

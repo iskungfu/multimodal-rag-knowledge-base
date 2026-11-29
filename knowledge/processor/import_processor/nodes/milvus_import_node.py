@@ -40,6 +40,8 @@ class _MilvusSchemaBuilder:
     def build_schema(cls, milvus_client: MilvusClient, dim: int):
         #1. 创建Schema
         schema = milvus_client.create_schema()
+        for name in ("owner_id", "doc_type", "document_id"):
+            schema.add_field(name, DataType.VARCHAR, max_length=256)
         #2. 添加字段
         #2.1 主键:自增,由Milvus生成,插入后回填到chunk的chunk_id上
         schema.add_field(
@@ -121,6 +123,8 @@ class _MilvusInserter:
                chunks: List[Dict[str, Any]]) -> List[int]:
         #1. 组装要插入的数据行
         insert_rows = cls._build_rows(chunks)
+        from knowledge.strategy.scope import public_rows_for_collection
+        insert_rows = public_rows_for_collection(milvus_client, collection_name, insert_rows)
         #2. 调用Milvus客户端的方法插入数据
         insert_results = milvus_client.insert(
             collection_name=collection_name,
@@ -155,6 +159,9 @@ class _MilvusInserter:
                 "content": chunk.get("text") or chunk.get("content") or "",
                 "dense_vector": chunk["dense_vector"],
                 "sparse_vector": chunk["sparse_vector"],
+                "owner_id": "public",
+                "doc_type": "knowledge",
+                "document_id": "",
             })
 
         return insert_rows
@@ -225,7 +232,7 @@ class MilvusImportNode(BaseNode):
         try:
             milvus_client = StorageClients.get_milvus_client()
         except Exception as e:
-            self.logger.error(f"获取Milvus客户端失败,失败信息:{e}")
+            self.logger.error("获取向量存储失败")
             raise MilvusError(node_name=self.name, message=f"获取Milvus客户端失败,{e}")
         #2. 从配置中获取存储chunk的Collection的名称
         collection_name = self.config.chunks_collection

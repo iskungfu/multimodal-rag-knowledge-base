@@ -15,6 +15,10 @@ from knowledge.utils.milvus_util import _item_names_filter, create_hybrid_search
 class HydeSearchNode(BaseNode):
     name = "hyde_search_node"
 
+    def __init__(self, config=None, *, client_factory=None):
+        super().__init__(config)
+        self.client_factory = client_factory
+
     def process(self, state: QueryGraphState) -> Dict[str, Any]:
         # 1. 参数校验
         rewritten_query, item_names = self._validate_state(state)
@@ -26,13 +30,13 @@ class HydeSearchNode(BaseNode):
         try:
             embedding_client = AIClients.get_bge_m3_client()
         except Exception as e:
-            self.logger.error(f"获取嵌入模型对象失败,{e}")
+            self.logger.error("获取嵌入模型对象失败")
             raise EmbeddingError(node_name=self.name, message=f"获取嵌入模型对象失败,{e}")
 
         try:
-            milvus_client = StorageClients.get_milvus_client()
+            milvus_client = (self.client_factory or StorageClients.get_milvus_client)()
         except Exception as e:
-            self.logger.error(f"获取milvus客户端对象失败,{e}")
+            self.logger.error("获取milvus客户端对象失败")
             raise MilvusError(node_name=self.name, message=f"获取milvus客户端对象失败,{e}")
 
         # 4. 将用户的问题与假设性答案进行拼接
@@ -70,7 +74,7 @@ class HydeSearchNode(BaseNode):
             self.logger.error(f"rewritten_query不能为空以及类型必须是str")
             raise StateFieldError(node_name=self.name, field_name="rewritten_query", expected_type=str)
 
-        if not item_names or not isinstance(item_names, list):
+        if not isinstance(item_names, list) or (not item_names and not state.get("knowledge_query")):
             self.logger.error("item_names不能为空以及类型必须是list")
             raise StateFieldError(node_name=self.name, field_name="item_names", expected_type=list)
 
@@ -82,7 +86,7 @@ class HydeSearchNode(BaseNode):
         try:
             llm_client = AIClients.get_llm_client(response_format=False)
         except Exception as e:
-            self.logger.error(f"创建大模型客户端失败,{e}")
+            self.logger.error("创建大模型客户端失败")
             raise LLMError(node_name=self.name, message=f"创建大模型客户端失败,{e}")
 
         # 2. 构建SystemMessage和HumanMessage
@@ -99,7 +103,7 @@ class HydeSearchNode(BaseNode):
         try:
             llm_result = llm_client.invoke([system_message, human_message])
         except Exception as e:
-            self.logger.error(f"调用大模型客户端失败,{e}")
+            self.logger.error("调用大模型客户端失败")
             raise LLMError(node_name=self.name, message=f"调用大模型客户端失败,{e}")
 
         return llm_result.content

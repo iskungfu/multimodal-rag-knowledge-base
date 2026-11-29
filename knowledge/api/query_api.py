@@ -16,9 +16,17 @@ import os
 import uvicorn
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from starlette.staticfiles import StaticFiles
 
+from knowledge.api.market_api import router as market_router
+from knowledge.api.market_collection_api import router as collection_router
+from knowledge.api.market_calendar_api import router as calendar_router
+from knowledge.api.review_api import router as review_router
+from knowledge.api.settings_api import router as settings_router
+from knowledge.api.summary_api import router as summary_router, summary_validation_error
+from knowledge.summary.scheduler import summary_lifespan
 from knowledge.core.deps import get_query_service
 from knowledge.core.paths import get_front_page_dir
 from knowledge.processor.query_processor.base import setup_logging
@@ -31,6 +39,7 @@ from knowledge.schema.query_schema import (
 )
 from knowledge.service.query_service import QueryService
 from knowledge.utils.sse_util import create_sse_queue, sse_generator
+from knowledge.utils.task_util import get_task_result
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +64,7 @@ def register_router(app: FastAPI) -> None:
     async def query(
             request: QueryRequest,
             background_tasks: BackgroundTasks,
+            http_request: Request,
             service: QueryService = Depends(get_query_service),
     ):
         """提交查询。
@@ -67,6 +77,7 @@ def register_router(app: FastAPI) -> None:
 
         # 2. 任务ID（单次提问唯一）
         task_id = service.generate_task_id()
+        http_request.app.state.runtime.register_task(task_id)
 
         # 3. 流式模式
         if request.is_stream:
@@ -75,6 +86,7 @@ def register_router(app: FastAPI) -> None:
 
             # 3.2 后台执行主图
             background_tasks.add_task(
+                http_request.app.state.runtime.run_task,
                 service.run_query_graph, task_id, session_id, request.query, True
             )
 
@@ -88,7 +100,8 @@ def register_router(app: FastAPI) -> None:
         # 4. 非流式模式：放线程池执行，避免阻塞事件循环
         loop = asyncio.get_running_loop()
         await loop.run_in_executor(
-            None, service.run_query_graph, task_id, session_id, request.query, False
+            None, http_request.app.state.runtime.run_task,
+            service.run_query_graph, task_id, session_id, request.query, False
         )
 
         # 5. 返回完整结果
@@ -105,6 +118,8 @@ def register_router(app: FastAPI) -> None:
     @app.get("/stream/{task_id}")
     async def stream(task_id: str, request: Request):
         """SSE 长连接：推送 progress / delta / final 事件"""
+        if not request.app.state.runtime.owns_task(task_id):
+            raise HTTPException(404, "任务不存在")
         return StreamingResponse(
             sse_generator(task_id, request),
             media_type="text/event-stream",
@@ -113,9 +128,12 @@ def register_router(app: FastAPI) -> None:
     @app.get("/status/{task_id}", response_model=QueryStatusResponse)
     def get_status(
             task_id: str,
+            request: Request,
             service: QueryService = Depends(get_query_service),
     ):
         """查询任务状态（轮询备用，前端当前主要走 SSE）"""
+        if not request.app.state.runtime.owns_task(task_id) or get_task_result(task_id, "private"):
+            raise HTTPException(404, "任务不存在")
         return QueryStatusResponse(**service.get_status(task_id))
 
     @app.get("/history/{session_id}", response_model=HistoryResponse)
@@ -138,13 +156,19 @@ def register_router(app: FastAPI) -> None:
         return {"message": "History cleared", "deleted_count": deleted_count}
 
 
-def create_app() -> FastAPI:
+def create_app(*, summary_enabled=None, runtime=None) -> FastAPI:
     """创建查询服务 FastAPI 应用"""
+    from knowledge.runtime import QueryRuntime, RuntimeConfig, RuntimeRequests
+    owns_runtime = runtime is None
+    runtime = runtime if runtime is not None else QueryRuntime(RuntimeConfig.from_env(summary_enabled=summary_enabled))
     app = FastAPI(
-        title="掌柜智库查询服务",
+        title="多模态RAG智能知识库查询服务",
         description="知识库查询流程 API",
         version="1.0",
+        lifespan=summary_lifespan(summary_enabled, runtime=runtime, close_runtime=owns_runtime),
     )
+    app.state.runtime = runtime
+    app.add_middleware(RuntimeRequests, runtime=runtime)
 
     # 跨域配置
     app.add_middleware(
@@ -160,7 +184,23 @@ def create_app() -> FastAPI:
     if os.path.isdir(front_dir):
         app.mount("/front", StaticFiles(directory=front_dir))
 
-    register_router(app)
+    if "query" in runtime.config.features:
+        register_router(app)
+    for feature, router in (("market", market_router), ("collection", collection_router),
+                            ("calendar", calendar_router), ("review", review_router),
+                            ("summary", summary_router), ("settings", settings_router)):
+        if feature in runtime.config.features:
+            app.include_router(router)
+    if "strategy" in runtime.config.features:
+        from knowledge.api.strategy_api import router, strategy_validation_error
+        app.include_router(router)
+        async def validation_error(request, exc):
+            if request.url.path.startswith("/strategies"):
+                return await strategy_validation_error(request, exc)
+            return await summary_validation_error(request, exc)
+        app.add_exception_handler(RequestValidationError, validation_error)
+    else:
+        app.add_exception_handler(RequestValidationError, summary_validation_error)
     return app
 
 

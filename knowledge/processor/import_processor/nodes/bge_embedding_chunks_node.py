@@ -17,12 +17,14 @@
     3. 回填state: 用向量化后的chunks覆盖state["chunks"],供下游Milvus入库节点使用
     4. 备份: 把带向量的chunks备份成chunks_vector.json,便于后续节点单独测试(备份失败只告警,不影响主流程)
 """
+from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, TYPE_CHECKING
 
-from pymilvus.model.hybrid import BGEM3EmbeddingFunction
+if TYPE_CHECKING:
+    from pymilvus.model.hybrid import BGEM3EmbeddingFunction
 
 from knowledge.processor.import_processor.base import BaseNode
 from knowledge.processor.import_processor.exceptions import (
@@ -48,7 +50,8 @@ class BgeEmbeddingChunksNode(BaseNode):
         #3. 将向量化后的chunks回填到state中
         state["chunks"] = final_chunks
         #4. 备份带向量的chunks,便于后续节点单独测试
-        self._backup_chunks(final_chunks, state)
+        if not state.get("owner_id"):
+            self._backup_chunks(final_chunks, state)
 
         return state
 
@@ -78,7 +81,7 @@ class BgeEmbeddingChunksNode(BaseNode):
         try:
             embedding_client = AIClients.get_bge_m3_client()
         except (EnvironmentError, ConnectionError) as e:
-            self.logger.error(f"获取BGE-M3嵌入模型对象失败,失败信息:{e}")
+            self.logger.error("获取BGE-M3嵌入模型失败")
             raise EmbeddingError(node_name=self.name, message="获取BGE-M3嵌入模型对象失败")
         #2. 从配置中获取批次大小,也就是一批次最多嵌入多少条chunk
         batch_size = self.config.embedding_batch_size
@@ -110,7 +113,7 @@ class BgeEmbeddingChunksNode(BaseNode):
         try:
             hybrid_vectors = generate_bge_m3_hybrid_vectors(embedding_client, embedding_documents)
         except (ValueError, RuntimeError) as e:
-            self.logger.error(f"嵌入向量失败,失败信息:{e}")
+            self.logger.error("嵌入向量失败")
             raise EmbeddingError(node_name=self.name, message="嵌入向量失败")
         #3. 按顺序把向量回填到当前批次的chunk中
         dense_vector_list = hybrid_vectors["dense"]

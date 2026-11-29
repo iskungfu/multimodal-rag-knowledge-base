@@ -1,10 +1,12 @@
+from __future__ import annotations
 import threading
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 from dotenv import load_dotenv
 
 from langchain_openai import ChatOpenAI
 from openai import OpenAI
-from pymilvus.model.hybrid import BGEM3EmbeddingFunction
+if TYPE_CHECKING:
+    from pymilvus.model.hybrid import BGEM3EmbeddingFunction
 from knowledge.utils.clients.base import BaseClientManager, logger
 
 load_dotenv()
@@ -40,15 +42,15 @@ class AIClients(BaseClientManager):
             api_key = cls._require_env("OPEN_API_KEY")
             base_url = cls._require_env("OPEN_API_BASE")
             client = OpenAI(api_key=api_key, base_url=base_url)
-            logger.info(f"OpenAI 客户端初始化成功 (base_url={base_url})")
+            logger.info("OpenAI 客户端初始化成功")
 
             return client
 
         except EnvironmentError:
             raise
         except Exception as e:
-            logger.error(f"OpenAI 客户端创建失败: {e}")
-            raise ConnectionError(f"OpenAI 连接失败: {e}") from e
+            logger.error("OpenAI 客户端创建失败")
+            raise ConnectionError("OpenAI 连接失败") from None
 
     # ── LLM ──
     @classmethod
@@ -86,7 +88,7 @@ class AIClients(BaseClientManager):
         except EnvironmentError:
             raise
         except Exception as e:
-            raise ConnectionError(f"OpenAI 连接失败: {e}") from e
+            raise ConnectionError("OpenAI 连接失败") from None
 
     # ── BGE-M3嵌入模型客户端 ──
     @classmethod
@@ -108,6 +110,7 @@ class AIClients(BaseClientManager):
 
             fp16 = fp16_str.lower() in ("true", "1")
             # 2. 创建
+            from pymilvus.model.hybrid import BGEM3EmbeddingFunction
             bge_m3_ef = BGEM3EmbeddingFunction(
                 model_name=model_name,
                 device=device,

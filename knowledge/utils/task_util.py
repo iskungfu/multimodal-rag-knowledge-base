@@ -18,6 +18,12 @@ _tasks_result: Dict[str, Dict[str, str]] = defaultdict(dict)
 
 _tasks_status: Dict[str, str] = {}
 
+
+def forget_task(task_id: str):
+    """只释放退出运行登记的任务；不清空其他应用/导入任务的状态。"""
+    for records in (_tasks_running_list, _tasks_done_list, _tasks_duration, _tasks_result, _tasks_status):
+        records.pop(task_id, None)
+
 TASK_STATUS_PROCESSING = "processing"  # 任务处理中
 TASK_STATUS_COMPLETED = "completed"  # 任务完成
 TASK_STATUS_FAILED = "failed"  # 任务失败
@@ -28,15 +34,22 @@ _NODE_NAME_TO_CN: Dict[str, str] = {
     "pdf_to_md_node": "PDF转Markdown",
     "md_image_node": "Markdown图片处理",
     "document_split_node": "文档切分",
+    "strategy_privacy_node": "策略脱敏",
+    "public_privacy_node": "公共文档脱敏",
     "item_name_recognition_node": "主体名称识别",
     "bge_embedding_chunks_node": "向量生成",
     "milvus_import_node": "导入向量数据库",
     "__end__": "处理完成",
-    # --- Query 流程节点（kb/query_process/main_graph.py）---
+    # --- Query 流程节点（knowledge/processor/query_processor/main_graph.py）---
     "item_name_confirmed_node": "确认问题产品",
-    "answer_output_node": "生成答案",
-    "reranker_node": "重排序",
+    "vector_search_node": "切片搜索",
+    "hyde_search_node": "切片搜索(假设性文档)",
+    "web_search_node": "网络搜索",
     "rrf_merge_node": "倒排融合",
+    "rerank_node": "重排序",
+    "answer_output_node": "生成答案",
+    # 兼容旧节点名
+    "reranker_node": "重排序",
     "web_mcp_search_node": "网络搜索",
     "hybrid_vector_search_node": "切片搜索",
     "hyde_vector_search_node": "切片搜索(假设性文档)"

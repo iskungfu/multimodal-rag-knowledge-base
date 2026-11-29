@@ -1,21 +1,27 @@
-# 多模态RAG智能知识库
+# 个人投资顾问与 RAG 知识库
 
-基于 RAG（检索增强生成）技术的企业级智能知识库系统，支持 PDF/Markdown 文档智能导入、混合向量检索、多路召回融合与流式问答。
+面向个人使用的 A 股投资助手，结合个人策略、公共投资知识和自然语言复盘，提供带来源的问答、收盘摘要和规则风险提示。保留原 RAG 文本检索与产品问答能力。
 
 ## 项目简介
 
-本项目针对垂直领域（电子产品手册、维修指南、技术文档等）构建了一套完整的智能知识库解决方案。通过 LangGraph 编排文档导入与查询两大工作流，结合 BGE-M3 混合向量检索、HyDE 假设文档检索、RRF 多路召回融合、BGE-Reranker 重排序等前沿技术，实现高精度的文档检索与智能问答。
+通过 LangGraph 编排导入与查询，使用 BGE-M3 混合向量检索、RRF、BGE-Reranker 和独立行情数据。个人使用阶段免登录，不执行交易。完整需求状态及验证边界见 [需求验收清单](docs/requirements-acceptance.md)。
+
+首次使用见[个人使用指南](docs/personal-use-guide.md)。模块说明：[个人档案与策略模式](docs/personal-settings.md)、[复盘记录](docs/trade-reviews.md)、[每日摘要](docs/daily-summary.md)、[全市场收盘采集](docs/market-collection.md)、[BaoStock与交易日历](docs/baostock-and-calendar.md)、[公共导入隐私](docs/public-import.md)。
+
+开发检查使用 `python -m pip install -r requirements-check.txt` 后执行 `python scripts/check.py`（需要 Node.js）。环境隔离、服务管理与验收记录见 [开发与验收入口](docs/agents/development.md)。
 
 ## 核心功能
 
 | 功能模块 | 描述 |
 |---------|------|
-| **文档智能导入** | 支持 PDF/Markdown 上传，自动解析、图片理解、文档切分、向量化入库 |
-| **多模态理解** | VLM 视觉语言模型自动生成图片摘要，图片内容可被检索 |
+| **文档导入与脱敏** | PDF/Markdown/文字导入，正文脱敏、切分、向量化；新原件和图片不持久备份 |
+| **个性化投资助手** | 个人策略、公共知识、自然语言复盘三路检索，结合独立行情与用户档案 |
+| **行情与风险** | 沪深京收盘行情自动采集，个股和双指数位置风险，来源与缺失明确展示 |
+| **每日摘要** | 收盘后生成，结合关注股票、当前策略模式和公共知识，支持手动重试 |
 | **混合向量检索** | BGE-M3 稠密向量（语义）+ 稀疏向量（关键词 BM25）双路检索 |
 | **多路召回融合** | 向量检索 + HyDE 假设文档检索 + Web 搜索，RRF 算法融合排序 |
 | **智能重排序** | BGE-Reranker-Large 交叉编码器重排序，断崖检测动态截断 |
-| **流式问答** | SSE 服务端推送，逐字输出答案，支持多轮对话上下文 |
+| **流式问答** | SSE推送进度，答案完整脱敏后发送，支持多轮对话与历史 |
 
 ## 技术栈
 
@@ -29,13 +35,13 @@
 - **BGE-M3** - 混合向量嵌入模型（稠密 1024 维 + 稀疏 BM25）
 - **BGE-Reranker-Large** - 交叉编码器重排序模型
 - **OpenAI 兼容 API** - 支持 Qwen / GPT 等大语言模型
-- **VLM 视觉语言模型** - 图片内容理解与摘要生成
+- **VLM 视觉语言模型** - 保留旧图片处理工具，新公共/个人导入不发布原图
 - **MinerU** - PDF 智能解析（支持公式、表格、复杂排版）
 
 ### 数据存储
 - **Milvus** - 向量数据库（支持混合检索）
-- **MongoDB** - 文档数据库（对话历史存储）
-- **MinIO** - 对象存储（文件与图片存储）
+- **MongoDB** - 行情、复盘、档案、摘要、采集状态与对话历史
+- **MinIO** - 保留既有对象资产；新上传不备份原件或原图
 
 ## 系统架构
 
@@ -60,7 +66,7 @@
 │  ┌──────────────────┐      ┌──────────────────┐         │
 │  │  文档导入工作流    │      │  智能查询工作流    │         │
 │  │  Entry → PDF解析  │      │  商品名确认        │         │
-│  │  → 图片处理       │      │  → 多路召回        │         │
+│  │  → 文本脱敏       │      │  → 多路召回        │         │
 │  │  → 文档切分       │      │    (向量/HyDE/Web)│         │
 │  │  → 商品名识别     │      │  → RRF融合        │         │
 │  │  → 向量化         │      │  → Rerank重排序   │         │
@@ -85,7 +91,7 @@ PDF/MD 文件
     ├─ PDF → PDF转Markdown节点（MinerU API）
     │         │
     │         ▼
-    └─────────→ 图片处理节点（VLM图片摘要 + MinIO上传）
+    └─────────→ 公共文档脱敏（省略原图引用）
                   │
                   ▼
             文档切分节点（按标题层级切分 + 过短合并）
@@ -260,9 +266,9 @@ python -m venv .venv
 # 3. 安装依赖
 pip install -r requirements.txt
 
-# 4. 配置环境变量
-cp .env.example .env
-# 编辑 .env 文件，填入实际的 API Key、模型路径、服务地址等
+# 4. 首次配置环境变量，已有 knowledge/.env 时跳过复制
+cp .env.example knowledge/.env
+# 编辑 knowledge/.env，填入实际的 API Key、模型路径、服务地址等
 ```
 
 ### 下载模型
@@ -278,17 +284,19 @@ python -c "from modelscope import snapshot_download; snapshot_download('BAAI/bge
 ### 运行服务
 
 ```bash
-# 启动导入服务（端口 8000）
-cd knowledge
-uvicorn api.import_api:create_app --host 0.0.0.0 --port 8000 --factory --reload
+# 在项目根目录启动导入服务（端口 8000）
+python -m uvicorn knowledge.api.import_api:create_app --host 127.0.0.1 --port 8000 --factory --env-file knowledge/.env
 
-# 启动查询服务（端口 8001）
-# uvicorn api.query_api:create_app --host 0.0.0.0 --port 8001 --factory --reload
+# 另开一个终端，激活同一环境并保持项目根目录，启动查询服务（端口 8001）
+python -m uvicorn knowledge.api.query_api:create_app --host 127.0.0.1 --port 8001 --factory --env-file knowledge/.env
 ```
 
 **访问地址：**
 - 文档导入页面：http://localhost:8000/front/import.html
-- API 文档（Swagger）：http://localhost:8000/docs
+- 投资助手页面：http://localhost:8001/front/chat.html
+- API 文档（Swagger）：http://localhost:8000/docs 和 http://localhost:8001/docs
+
+命令从包含 `knowledge` 的项目根目录执行；切到 `knowledge` 后会影响包导入。个人环境默认只监听本机。查询服务保持运行才能执行自动摘要与收盘采集，默认时间分别为 Asia/Shanghai 工作日15:30、16:00；明确休市时跳过，离线错过后可在页面手动补生成/补采。
 
 ## API 接口
 
@@ -346,7 +354,7 @@ results = execute_hybrid_search_query(
 
 ### 5. 多模态文档理解
 
-通过 VLM 视觉语言模型自动为文档中的图片生成中文摘要，并上传至 MinIO 对象存储，使图片内容也能被语义检索到。
+旧图片工具与既有图片索引仍保留。为落实写入前脱敏，新公共与个人上传均省略图片引用，不再自动将原图上传 MinIO；恢复新图片导入需要先解决像素隐私处理，见 ADR-0008。
 
 ## License
 
