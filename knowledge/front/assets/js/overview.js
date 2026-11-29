@@ -150,6 +150,7 @@ function renderMarket() {
     const data = state.data;
     if (!data) return;
     const root = $('overviewMarket');
+    const evidenceOpen = root.querySelector('.overview-evidence')?.open || false;
     root.replaceChildren(renderIndices(data));
     if (!data.date) {
         root.append(h('section', {class: 'overview-panel overview-empty'}, h('h2', {text: '从第一份收盘行情开始'}),
@@ -161,9 +162,14 @@ function renderMarket() {
     if (m.status_counts) {
         const counts = m.status_counts;
         const checked = m.security_status?.checked_at;
-        root.append(h('div', {class: 'overview-notice'},
+        root.append(h('details', {class: 'overview-evidence', open: evidenceOpen},
+            h('summary', {}, icon('info', {size: 17}),
+                h('span', {text: `数据覆盖：有效收盘 ${number(counts.collected, 0)} / 原目录 ${number(m.directory_total, 0)} 只`}),
+                h('span', {class: 'evidence-pending', text: `待核对 ${number(m.coverage.missing, 0)} 只`}),
+                h('span', {class: 'evidence-toggle', text: '状态与来源'}), icon('chevron-down', {size: 16})),
+            h('div', {class: 'evidence-body'},
             h('span', {text: `原目录 ${number(m.directory_total, 0)} 只 · 有效收盘 ${number(counts.collected, 0)} · 已核实停牌 ${number(counts.suspended, 0)} · 已退市 ${number(counts.delisted, 0)} · 尚未上市 ${number(counts.not_listed, 0)} · 采集未取得 ${number(counts.unavailable, 0)} · 状态未知且缺行情 ${number(counts.unknown, 0)}。${checked ? `状态来源 BaoStock，目标日 ${m.security_status.date}，核对于 ${formatSourceTime(checked)}。` : '证券状态尚未核对。'}未知项保留在应核对范围。${m.security_status?.warning || ''}`}),
-            h('a', {href: collectionUrl(data.date), text: '查看状态与采集明细'})));
+            h('a', {href: collectionUrl(data.date), text: '查看状态与采集明细'}))));
     }
     if (!m.coverage.collected || m.coverage.missing || data.indices.some(i => !i.latest)) {
         root.append(h('div', {class: 'overview-notice'},
@@ -265,7 +271,7 @@ async function openStock(item, trigger) {
     const chatUrl = new URL(peerPageUrl('chat.html'));
     chatUrl.searchParams.set('stock', item.code); chatUrl.searchParams.set('name', item.name);
     actions.append(watch, h('a', {class: 'btn btn-primary', href: chatUrl.toString(), text: '问问助手'}));
-    drawer.replaceChildren(h('div', {class: 'drawer-head'}, badge('个股详情'), close), h('h2', {id: 'stockTitle', text: item.name}),
+    drawer.replaceChildren(h('div', {class: 'drawer-head'}, h('h2', {id: 'stockTitle', text: item.name}), close),
         h('p', {class: 'drawer-note', text: `${item.code} · ${dateLabel(day)}`}), content, actions,
         h('p', {class: 'drawer-note', text: '携带股票进入问答后，可编辑问题，由你确认发送。'}), watchStatus);
     if (!drawer.open) drawer.showModal();

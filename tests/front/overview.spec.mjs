@@ -86,3 +86,34 @@ async function resize(page, width) {
     // Let native media-query change handlers and rendering complete before asserting absence.
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 }
+
+test('展开的数据来源说明在指数选择和手机重绘后仍可阅读', async ({page, context}) => {
+    const unexpected = [];
+    await context.route('**/*', async route => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin && route.request().method() === 'GET') {
+            if (url.pathname.startsWith('/front/')) {
+                const asset = resolve(front, decodeURIComponent(url.pathname.slice(7)));
+                if (asset.startsWith(resolve(front) + sep)) return route.fulfill({path: asset});
+            }
+            if (url.pathname === '/market/overview') return route.fulfill({json: {
+                ...overview, market: {...overview.market, directory_total: 1,
+                    status_counts: {collected: 0, suspended: 0, delisted: 0, not_listed: 0, unavailable: 0, unknown: 1}},
+            }});
+            if (url.pathname === '/watchlist') return route.fulfill({json: {items: []}});
+            if (url.pathname === '/daily-summaries/latest') return route.fulfill({json: {latest_success: null}});
+        }
+        unexpected.push(route.request().url());
+        await route.abort('blockedbyclient');
+    });
+    await page.goto(`${origin}/front/overview.html`);
+    await page.locator('.overview-evidence summary').click();
+    await expect(page.locator('.evidence-body')).toBeVisible();
+    await page.getByRole('button', {name: /深证成指/}).click();
+    await expect(page.locator('.evidence-body')).toBeVisible();
+    await resize(page, 375);
+    await expect(page.locator('.evidence-body')).toBeVisible();
+    await expect(page.locator('.evidence-body')).toContainText('状态未知且缺行情 1');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(unexpected).toEqual([]);
+});

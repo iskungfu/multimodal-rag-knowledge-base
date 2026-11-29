@@ -7,11 +7,11 @@
     <meta name="description" content="掌柜智脑文档导入：上传 PDF / Markdown，自动解析、切分、向量化并写入知识库。">
     <title>策略与知识 · 掌柜智脑</title>
     <link rel="icon" href="/front/assets/img/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/front/assets/css/tokens.css?v=overview-1">
-    <link rel="stylesheet" href="/front/assets/css/base.css?v=overview-1">
-    <link rel="stylesheet" href="/front/assets/css/components.css?v=overview-1">
-    <link rel="stylesheet" href="/front/assets/css/import.css?v=overview-1">
-<link rel="stylesheet" href="/front/assets/css/workspace.css?v=overview-1">
+    <link rel="stylesheet" href="/front/assets/css/tokens.css?v=workspace-3">
+    <link rel="stylesheet" href="/front/assets/css/base.css?v=workspace-3">
+    <link rel="stylesheet" href="/front/assets/css/components.css?v=workspace-3">
+    <link rel="stylesheet" href="/front/assets/css/import.css?v=workspace-3">
+<link rel="stylesheet" href="/front/assets/css/workspace.css?v=workspace-3">
 </head>
 <body data-page="import" data-api-port="8000">
 
@@ -43,10 +43,10 @@
 </header>
 
 <main id="main" class="page">
-    <div class="page-heading">
-        <h1>导入文档与个人策略</h1>
+    <div class="page-heading"><div>
+        <h1>策略与知识</h1>
         <p>选择个人策略后，可上传投资心得或直接写下策略，保存到当前用户的策略库。</p>
-    </div>
+    </div></div>
 
     <div class="import-layout">
         <section class="card upload-card" aria-labelledby="uploadTitle">
@@ -79,17 +79,10 @@
                 <li>任务在服务端后台执行，可同时上传多个文件</li>
                 <li>导入完成后，可在智能问答中引用资料</li>
             </ul>
-            <form id="strategyTextForm" class="strategy-form">
-                <h2>直接写下个人策略</h2>
-                <label for="strategyTitle">标题</label>
-                <input id="strategyTitle" value="个人策略" maxlength="200" required>
-                <label for="strategyText">策略正文</label>
-                <textarea id="strategyText" rows="7" maxlength="200000" required placeholder="例如：只在完成复盘后考虑新的交易，避免连续追高。"></textarea>
-                <button class="btn btn-primary" type="submit">保存个人策略</button>
-            </form>
+
         </section>
 
-        <section class="queue" aria-labelledby="queueTitle">
+        <section class="queue work-panel" aria-labelledby="queueTitle">
             <div class="queue-head">
                 <h2 id="queueTitle">
                     处理队列
@@ -110,15 +103,23 @@
             </div>
         </section>
     </div>
+    <div class="work-grid section-gap"><section class="work-panel">            <form id="strategyTextForm" class="strategy-form">
+                <h2>直接写下个人策略</h2>
+                <label for="strategyTitle">标题</label>
+                <input id="strategyTitle" value="个人策略" maxlength="200" required>
+                <label for="strategyText">策略正文</label>
+                <textarea id="strategyText" rows="7" maxlength="200000" required placeholder="例如：只在完成复盘后考虑新的交易，避免连续追高。"></textarea>
+                <button class="btn btn-primary" type="submit">保存个人策略</button>
+            </form></section>
     <section class="card strategy-recent" aria-labelledby="strategyRecentTitle">
         <h2 id="strategyRecentTitle">最近的个人策略</h2>
         <button class="btn btn-ghost btn-sm" id="refreshStrategies" type="button">刷新列表</button>
         <p id="strategyListStatus" role="status"></p>
         <ul id="strategyList"></ul>
-    </section>
+    </section></div>
 </main>
 
-<script type="module" src="/front/assets/js/import.js?v=overview-1"></script>
-<script type="module" src="/front/assets/js/workspace.js?v=overview-1"></script>
+<script type="module" src="/front/assets/js/import.js?v=workspace-3"></script>
+<script type="module" src="/front/assets/js/workspace.js?v=workspace-3"></script>
 </body>
 </html>
